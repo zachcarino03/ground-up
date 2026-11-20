@@ -118,21 +118,20 @@ pre.cb code { background: none; border: 0; padding: 0; font-size: inherit; color
 .helpers { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .helpers .label { font-size: 13px; color: var(--muted); margin-right: 2px; }
 
-.examples { display: flex; flex-direction: column; gap: 12px; }
-.examples-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.examples-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-.examples-head span { font-size: 13px; color: var(--muted); }
-.ex-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ex-title b { color: var(--code-fg); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
-.ex-kind { text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; }
-.ex-where { margin: 0; padding: 8px 14px 0; color: #B4B9D2; font-size: 13.5px; }
-.more-ex { align-self: flex-start; }
 .example { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--code-bg); }
 .example-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; color: var(--code-dim); font-size: 12px; font-family: var(--font-mono); border-bottom: 1px solid rgba(255,255,255,.07); }
 .example-head .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.18); }
 .example pre { margin: 0; padding: 14px; color: var(--code-fg); font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
 .example .out { border-top: 1px dashed rgba(255,255,255,.12); padding: 10px 14px; font-family: var(--font-mono); font-size: 13px; color: #9FE3C1; white-space: pre-wrap; }
 
+.steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: -10px; }
+.step { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.step .dot { width: 20px; height: 20px; font-size: 11px; font-family: var(--font-mono); }
+.step:hover { border-color: var(--muted); }
+.step.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.step.on .dot { border-color: var(--accent); }
+.step.done .dot { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.step.more { padding-left: 12px; border-style: dashed; }
 .task { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .task-label { font-family: var(--font-display); font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; }
 .task-label .n { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--muted); }
@@ -622,152 +621,221 @@ const LESSONS = [
   ] },
 ];
 /* ---------------------------------------------------------------
-   Real-world scenario examples (shown after each lesson's basic example)
+   Warm-up exercises: 2 easy steps before each lesson's main challenge.
+   They only use ideas from that lesson and the ones before it.
 ---------------------------------------------------------------- */
-const SCENARIOS = {
+const WARMUPS = {
   hello: [
-    { title: "Debugging a signup form", where: "Devs drop console.log lines to see how far the code got before something broke.",
-      code: 'console.log("1. form submitted");\nconsole.log("2. checking email...");\nconsole.log("3. saving user");\nconsole.log("4. done!");' },
-    { title: "A server starting up", where: "Every backend prints status messages like this when it boots.",
-      code: 'console.log("Starting server...");\nconsole.log("Connected to database");\nconsole.log("Listening on port 3000");' },
+    { task: "Print `I'm learning to code`.", starter: "",
+      tests: [{ desc: "Prints I'm learning to code", fn: 'return logs[0] === "I\'m learning to code" || "You printed: " + (logs[0] || "nothing");' }] },
+    { task: "Print three lines: `one`, then `two`, then `three`.", starter: "",
+      tests: [{ desc: "Prints one, two, three", fn: 'return logs.join(",") === "one,two,three" || "You printed: " + (logs.join(", ") || "nothing");' }] },
   ],
   variables: [
-    { title: "A game's player stats", where: "Name never changes (const). Health and coins do (let).",
-      code: 'const player = "Zach";\nlet health = 100;\nlet coins = 0;\n\nhealth = health - 25;  // took a hit\ncoins = coins + 50;    // found treasure\nconsole.log(player, "health:", health, "coins:", coins);' },
-    { title: "App config", where: "Settings that shouldn't change while the app runs go in const.",
-      code: 'const APP_NAME = "Ground Up";\nconst MAX_UPLOAD_MB = 10;\nlet usersOnline = 41;\nusersOnline = usersOnline + 1;  // someone joined\nconsole.log(APP_NAME, "has", usersOnline, "users online");' },
+    { task: "Make a `const` called `food` with your favorite food. Then print `food`.", starter: "", exports: ["food"],
+      tests: [
+        { desc: "food is a const holding text", fn: 'return (/const\\s+food\\s*=/.test(code) && typeof ex.food === "string") || "Try: const food = \\"pizza\\";";' },
+        { desc: "Prints food", fn: 'return logs.includes(ex.food) || "Print it with console.log(food)";' }] },
+    { task: "Make a `let` called `lives` set to `3`. Change it to `2`. Then print `lives`.", starter: "", exports: ["lives"],
+      tests: [
+        { desc: "lives starts at 3 with let", fn: 'return /let\\s+lives\\s*=\\s*3/.test(code) || "Start with let lives = 3;";' },
+        { desc: "lives ends at 2 and is printed", fn: 'return (ex.lives === 2 && logs.includes("2")) || "lives is " + ex.lives;' }] },
   ],
   types: [
-    { title: "Form inputs are always strings", where: "Classic bug: a number from a text box is really text.",
-      code: 'const typedAge = "21";          // what a form gives you\nconsole.log(typeof typedAge);   // string\nconsole.log(typedAge + 1);      // "211" oops\nconst age = Number(typedAge);\nconsole.log(age + 1);           // 22' },
-    { title: "A user profile from an API", where: "Real data mixes every type.",
-      code: 'const username = "zach_codes";  // string\nconst followers = 1280;         // number\nconst isVerified = false;       // boolean\nconsole.log(typeof username, typeof followers, typeof isVerified);' },
+    { task: "Print the type of `42` using `typeof`.", starter: "",
+      tests: [{ desc: "Prints number", fn: 'if (!code.includes("typeof")) return "Use typeof"; return logs[0] === "number" || "You printed: " + logs[0];' }] },
+    { task: "Make a variable `isOnline` set to `true` (no quotes). Print its type.", starter: "", exports: ["isOnline"],
+      tests: [
+        { desc: "isOnline is the boolean true", fn: 'return ex.isOnline === true || "isOnline is " + JSON.stringify(ex.isOnline) + ". No quotes around true.";' },
+        { desc: "Prints boolean", fn: 'return logs.includes("boolean");' }] },
   ],
   math: [
-    { title: "Shopping cart total with tax", where: "Every checkout page does this math.",
-      code: 'const subtotal = 49.99;\nconst taxRate = 0.12;\nconst total = subtotal + subtotal * taxRate;\nconsole.log(`Total: $${total.toFixed(2)}`);  // toFixed rounds to 2 decimals' },
-    { title: "Is this row even or odd?", where: "% is used for zebra-striped tables, every-other-item layouts, and turn-taking games.",
-      code: 'for (let row = 1; row <= 4; row++) {\n  const color = row % 2 === 0 ? "gray" : "white";\n  console.log(`Row ${row}: ${color}`);\n}' },
+    { task: "Make `apples` set to `5` and `oranges` set to `3`. Print how many fruits there are in total by adding them.", starter: "", exports: ["apples", "oranges"],
+      tests: [
+        { desc: "apples is 5 and oranges is 3", fn: 'return (ex.apples === 5 && ex.oranges === 3);' },
+        { desc: "Prints 8 using +", fn: 'if (!code.includes("+")) return "Add them with +"; return logs.includes("8") || "You printed: " + logs.join(", ");' }] },
+    { task: "Make a variable `name` with your name. Print `Hi, NAME!` using a template literal: backticks with `${name}` inside.", starter: "", exports: ["name"],
+      tests: [
+        { desc: "Uses a template literal", fn: 'return code.includes("${") || "Put ${name} inside backticks";' },
+        { desc: "Prints Hi, NAME!", fn: 'return logs.includes("Hi, " + ex.name + "!") || "You printed: " + logs.join(", ");' }] },
   ],
   compare: [
-    { title: "Checking a password confirmation", where: "Signup forms compare the two password boxes.",
-      code: 'const password = "hunter2";\nconst confirm = "hunter2";\nconsole.log(password === confirm);  // true, they match' },
-    { title: "The == trap", where: "Why teams ban == in their code style rules.",
-      code: 'console.log(0 == "");        // true ?!\nconsole.log(0 === "");       // false, correct\nconsole.log(null == undefined);   // true\nconsole.log(null === undefined);  // false' },
+    { task: "Print whether 10 is greater than 7.", starter: "",
+      tests: [{ desc: "Prints true using >", fn: 'if (!code.includes(">")) return "Use >"; return logs[0] === "true" || "You printed: " + logs[0];' }] },
+    { task: "Print whether `3 === 3`. Then print whether `3 === 4`.", starter: "",
+      tests: [{ desc: "Prints true, then false", fn: 'return logs.join(",") === "true,false" || "You printed: " + logs.join(", ");' }] },
   ],
   ifelse: [
-    { title: "Free shipping banner", where: "Online stores show different messages based on your cart.",
-      code: 'const cartTotal = 42;\nif (cartTotal >= 50) {\n  console.log("You get free shipping!");\n} else {\n  console.log(`Add $${50 - cartTotal} more for free shipping`);\n}' },
-    { title: "Greeting by time of day", where: "Apps say good morning or good evening using the hour.",
-      code: 'const hour = 20;\nif (hour < 12) {\n  console.log("Good morning");\n} else if (hour < 18) {\n  console.log("Good afternoon");\n} else {\n  console.log("Good evening");\n}' },
+    { task: "If `age` is 18 or more, print `adult`. Otherwise print `kid`.", starter: "let age = 20;\n",
+      tests: [
+        { desc: "age 20 prints adult", fn: 'const r = rerun("age", 20)[0]; return r === "adult" || "Printed: " + r;' },
+        { desc: "age 10 prints kid", fn: 'const r = rerun("age", 10)[0]; return r === "kid" || "Printed: " + r;' }] },
+    { task: "If `score` is exactly 10, print `perfect!`. Otherwise print `keep going`.", starter: "let score = 7;\n",
+      tests: [
+        { desc: "score 10 prints perfect!", fn: 'const r = rerun("score", 10)[0]; return r === "perfect!" || "Printed: " + r;' },
+        { desc: "score 7 prints keep going", fn: 'const r = rerun("score", 7)[0]; return r === "keep going" || "Printed: " + r;' }] },
   ],
   logic: [
-    { title: "Who can edit a post", where: "Permission checks are mostly && and ||.",
-      code: 'const isAuthor = false;\nconst isAdmin = true;\nif (isAuthor || isAdmin) {\n  console.log("Show the Edit button");\n} else {\n  console.log("Hide it");\n}' },
-    { title: "Form validation", where: "The Submit button only works when every field is OK.",
-      code: 'const email = "zach@mail.com";\nconst password = "abc12345";\nconst agreed = true;\nconst canSubmit = email.includes("@") && password.length >= 8 && agreed;\nconsole.log("Can submit:", canSubmit);' },
+    { task: "If it's not raining, print `go outside`. Otherwise print `stay in`. Use `!` to mean \"not\".", starter: "const isRaining = true;\n",
+      tests: [
+        { desc: "Raining prints stay in", fn: 'const r = rerun("isRaining", true)[0]; return r === "stay in" || "Printed: " + r;' },
+        { desc: "Not raining prints go outside", fn: 'const r = rerun("isRaining", false)[0]; return r === "go outside" || "Printed: " + r;' },
+        { desc: "Uses !", fn: 'return code.includes("!isRaining") || "Try if (!isRaining)";' }] },
+    { task: "If it's the weekend **or** a holiday, print `day off`. Otherwise print `work day`. Use `||`.", starter: "const isWeekend = false;\nconst isHoliday = true;\n",
+      tests: [
+        { desc: "Holiday prints day off", fn: 'const r = rerun("isHoliday", true)[0]; return r === "day off" || "Printed: " + r;' },
+        { desc: "Neither prints work day", fn: 'const r = rerun("isHoliday", false)[0]; return r === "work day" || "Printed: " + r;' },
+        { desc: "Uses ||", fn: 'return code.includes("||");' }] },
   ],
   forloop: [
-    { title: "Rendering star ratings", where: "Loops build repeated UI like ★★★☆☆.",
-      code: 'const rating = 3;\nlet stars = "";\nfor (let i = 0; i < 5; i++) {\n  stars += i < rating ? "★" : "☆";\n}\nconsole.log(stars);' },
-    { title: "Retrying a failed request", where: "Apps try again a few times before giving up.",
-      code: 'for (let attempt = 1; attempt <= 3; attempt++) {\n  console.log(`Attempt ${attempt}: trying to connect...`);\n}\nconsole.log("Giving up, show an error");' },
+    { task: "Use a `for` loop to print `hi` 3 times.", starter: "",
+      tests: [
+        { desc: "Prints hi 3 times", fn: 'return logs.join(",") === "hi,hi,hi" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses a for loop", fn: 'return /for\\s*\\(/.test(code);' }] },
+    { task: "Use a `for` loop to print 0, 2, 4, 6, 8. Hint: `i += 2` adds 2 each round.", starter: "",
+      tests: [
+        { desc: "Prints 0, 2, 4, 6, 8", fn: 'return logs.join(",") === "0,2,4,6,8" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses a for loop", fn: 'return /for\\s*\\(/.test(code);' }] },
   ],
   whileloop: [
-    { title: "Paying off a debt", where: "When you don't know how many rounds it takes, use while.",
-      code: 'let balance = 1000;\nlet months = 0;\nwhile (balance > 0) {\n  balance -= 300;\n  months++;\n}\nconsole.log(`Paid off in ${months} months`);' },
-    { title: "Rolling until you get a 6", where: "Games loop until something happens.",
-      code: 'let roll = 0;\nlet tries = 0;\nwhile (roll !== 6) {\n  roll = Math.floor(Math.random() * 6) + 1;\n  tries++;\n  console.log("rolled", roll);\n}\nconsole.log(`Got a 6 after ${tries} tries`);' },
+    { task: "Start with `let n = 1`. While `n` is 3 or less, print `n` and add 1 to it.", starter: "let n = 1;\n",
+      tests: [
+        { desc: "Prints 1, 2, 3", fn: 'return logs.join(",") === "1,2,3" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses a while loop", fn: 'return /while\\s*\\(/.test(code);' }] },
+    { task: "Start with `let money = 20`. While money is more than 0, print it and subtract 5.", starter: "let money = 20;\n",
+      tests: [
+        { desc: "Prints 20, 15, 10, 5", fn: 'return logs.join(",") === "20,15,10,5" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses a while loop", fn: 'return /while\\s*\\(/.test(code);' }] },
   ],
   arrays: [
-    { title: "A music queue", where: "Playlists, to-do lists and feeds are all arrays.",
-      code: 'const queue = ["Song A", "Song B"];\nqueue.push("Song C");              // add to end\nconsole.log("Now playing:", queue[0]);\nconsole.log("Up next:", queue[1]);\nconsole.log("Songs in queue:", queue.length);' },
-    { title: "Undo history", where: "Editors keep your past actions in an array. pop() removes the last one.",
-      code: 'const history = ["typed hello", "bolded it", "deleted a word"];\nconst undone = history.pop();\nconsole.log("Undid:", undone);\nconsole.log("History now:", history);' },
+    { task: "Print the first color, then the second color.", starter: 'const colors = ["red", "green", "blue"];\n',
+      tests: [{ desc: "Prints red, then green", fn: 'if (!code.includes("colors[")) return "Use colors[0] and colors[1]"; return logs.join(",") === "red,green" || "You printed: " + logs.join(", ");' }] },
+    { task: 'Add `"dog"` to `pets` with `push`. Then print how many pets there are with `length`.', starter: 'const pets = ["cat"];\n', exports: ["pets"],
+      tests: [
+        { desc: "pets has cat and dog", fn: 'return JSON.stringify(ex.pets) === \'["cat","dog"]\' || "pets is " + JSON.stringify(ex.pets);' },
+        { desc: "Prints 2", fn: 'return logs.includes("2");' }] },
   ],
   looparrays: [
-    { title: "Counting unread messages", where: "Badges like (3) come from looping and counting.",
-      code: 'const messages = [\n  { from: "Ana", read: true },\n  { from: "Ben", read: false },\n  { from: "Cy", read: false },\n];\nlet unread = 0;\nfor (const m of messages) {\n  if (!m.read) unread++;\n}\nconsole.log(`You have ${unread} unread`);' },
-    { title: "Finding the highest score", where: "Leaderboards need the max.",
-      code: 'const scores = [72, 95, 88, 61];\nlet best = scores[0];\nfor (const s of scores) {\n  if (s > best) best = s;\n}\nconsole.log("Top score:", best);' },
+    { task: "Use `for...of` to print every name.", starter: 'const names = ["Ana", "Ben", "Cy"];\n',
+      tests: [
+        { desc: "Prints Ana, Ben, Cy", fn: 'return logs.join(",") === "Ana,Ben,Cy" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses for...of", fn: 'return /for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of/.test(code) || "Try for (const name of names)";' }] },
+    { task: "Use a loop to print each number times 10.", starter: "const nums = [1, 2, 3];\n",
+      tests: [
+        { desc: "Prints 10, 20, 30", fn: 'return logs.join(",") === "10,20,30" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses a loop", fn: 'return /for|while/.test(code);' }] },
   ],
   functions: [
-    { title: "A reusable notification", where: "Write it once, call it from anywhere in the app.",
-      code: 'function notify(user, message) {\n  console.log(`[to ${user}] ${message}`);\n}\nnotify("Ana", "Your order shipped");\nnotify("Ben", "New follower!");' },
-    { title: "Logging with timestamps", where: "Teams wrap console.log in their own function.",
-      code: 'function log(level, text) {\n  const time = new Date().toLocaleTimeString();\n  console.log(`${time} [${level}] ${text}`);\n}\nlog("INFO", "Server started");\nlog("WARN", "Disk 90% full");' },
+    { task: "Write a function `sayHi()` that prints `hi!`. Then call it.", starter: "", exports: ["sayHi"],
+      tests: [
+        { desc: "sayHi is a function", fn: 'return typeof ex.sayHi === "function";' },
+        { desc: "Calling it prints hi!", fn: 'return logs.includes("hi!") || "Did you call sayHi()?";' }] },
+    { task: 'Write `shout(word)` that prints the word with `!!!` added. Call it with `"wow"`.', starter: "", exports: ["shout"],
+      tests: [
+        { desc: "shout is a function", fn: 'return typeof ex.shout === "function";' },
+        { desc: "Prints wow!!!", fn: 'return logs.includes("wow!!!") || "You printed: " + (logs.join(", ") || "nothing");' }] },
   ],
   return: [
-    { title: "Calculating a discount", where: "Return the result so other code can use it.",
-      code: 'function applyDiscount(price, percent) {\n  return price - price * (percent / 100);\n}\nconst sale = applyDiscount(80, 25);\nconsole.log(`Sale price: $${sale}`);' },
-    { title: "Formatting a username", where: "Small helper functions that return cleaned-up values are everywhere.",
-      code: 'function toHandle(name) {\n  return "@" + name.toLowerCase().replaceAll(" ", "_");\n}\nconsole.log(toHandle("Zach Carino"));\nconsole.log(toHandle("Ada Lovelace"));' },
+    { task: "Write `add(a, b)` that **returns** a + b.", starter: "", exports: ["add"],
+      tests: [
+        { desc: "add(2, 3) returns 5", fn: 'if (typeof ex.add !== "function") return "No add function found"; return ex.add(2, 3) === 5 || "Returned " + ex.add(2, 3);' },
+        { desc: "add(-1, 1) returns 0", fn: 'return ex.add(-1, 1) === 0;' }] },
+    { task: 'Write `greet(name)` that returns `"Hello, "` plus the name. Then print `greet("Sam")`.', starter: "", exports: ["greet"],
+      tests: [
+        { desc: 'greet("Ana") returns Hello, Ana', fn: 'if (typeof ex.greet !== "function") return "No greet function found"; const r = ex.greet("Ana"); return r === "Hello, Ana" || "Returned " + JSON.stringify(r);' },
+        { desc: "Prints Hello, Sam", fn: 'return logs.includes("Hello, Sam");' }] },
   ],
   grade: [
-    { title: "Password strength meter", where: "The \"weak / okay / strong\" label under a password box.",
-      code: 'function strength(pw) {\n  if (pw.length >= 12) return "strong";\n  if (pw.length >= 8) return "okay";\n  return "weak";\n}\nconsole.log(strength("cat"), strength("password1"), strength("correct-horse-battery"));' },
-    { title: "Shipping cost by weight", where: "Pricing rules are usually a chain of ifs inside a function.",
-      code: 'function shipping(kg) {\n  if (kg <= 1) return 5;\n  if (kg <= 5) return 12;\n  return 25;\n}\nconsole.log(shipping(0.5), shipping(3), shipping(10));' },
+    { task: "Write `isEven(n)` that returns `true` if n is even, otherwise `false`. Hint: `n % 2 === 0`.", starter: "", exports: ["isEven"],
+      tests: [
+        { desc: "isEven(4) is true", fn: 'if (typeof ex.isEven !== "function") return "No isEven function found"; return ex.isEven(4) === true;' },
+        { desc: "isEven(7) is false", fn: 'return ex.isEven(7) === false;' }] },
+    { task: 'Write `canVote(age)` that returns `"yes"` if age is 18 or more, otherwise `"no"`.', starter: "", exports: ["canVote"],
+      tests: [
+        { desc: 'canVote(18) is "yes"', fn: 'if (typeof ex.canVote !== "function") return "No canVote function found"; return ex.canVote(18) === "yes" || "Returned " + JSON.stringify(ex.canVote(18));' },
+        { desc: 'canVote(15) is "no"', fn: 'return ex.canVote(15) === "no";' }] },
   ],
   vowels: [
-    { title: "Counting words in a post", where: "Character and word counters on social apps.",
-      code: 'function wordCount(text) {\n  let count = 0;\n  for (const word of text.split(" ")) {\n    if (word !== "") count++;\n  }\n  return count;\n}\nconsole.log(wordCount("learning to code  for real"));' },
-    { title: "Hiding a credit card number", where: "Showing only the last 4 digits.",
-      code: 'function mask(card) {\n  let out = "";\n  for (let i = 0; i < card.length; i++) {\n    out += i < card.length - 4 ? "*" : card[i];\n  }\n  return out;\n}\nconsole.log(mask("4111222233334444"));' },
+    { task: "Write `countA(str)` that returns how many times the letter `a` appears.", starter: "", exports: ["countA"],
+      tests: [
+        { desc: 'countA("banana") is 3', fn: 'if (typeof ex.countA !== "function") return "No countA function found"; return ex.countA("banana") === 3 || "Returned " + ex.countA("banana");' },
+        { desc: 'countA("hello") is 0', fn: 'return ex.countA("hello") === 0;' }] },
+    { task: "Write `sum(nums)` that returns the total of all the numbers in an array.", starter: "", exports: ["sum"],
+      tests: [
+        { desc: "sum([1, 2, 3]) is 6", fn: 'if (typeof ex.sum !== "function") return "No sum function found"; return ex.sum([1, 2, 3]) === 6 || "Returned " + ex.sum([1, 2, 3]);' },
+        { desc: "sum([]) is 0", fn: 'return ex.sum([]) === 0 || "Returned " + ex.sum([]);' }] },
   ],
   objects: [
-    { title: "A product card", where: "Every item on a store page is an object like this.",
-      code: 'const product = {\n  name: "Wireless Earbuds",\n  price: 59,\n  inStock: true,\n};\nconsole.log(`${product.name}: $${product.price}`);\nconsole.log(product.inStock ? "Add to cart" : "Sold out");' },
-    { title: "Updating settings", where: "Toggling dark mode changes one key in a settings object.",
-      code: 'const settings = { theme: "light", notifications: true };\nsettings.theme = "dark";\nsettings.language = "en";   // you can add new keys too\nconsole.log(settings);' },
+    { task: "Print the pet's name. Then print its age.", starter: 'const pet = { name: "Mochi", age: 3 };\n',
+      tests: [{ desc: "Prints Mochi, then 3", fn: 'if (!code.includes("pet.")) return "Use pet.name and pet.age"; return logs.join(",") === "Mochi,3" || "You printed: " + logs.join(", ");' }] },
+    { task: "Change `user.level` to `2`. Then print `user.level`.", starter: 'const user = { name: "Kai", level: 1 };\n', exports: ["user"],
+      tests: [
+        { desc: "user.level is 2", fn: 'return (ex.user && ex.user.level === 2) || "level is " + (ex.user && ex.user.level);' },
+        { desc: "Prints 2", fn: 'return logs.includes("2");' }] },
   ],
   methods: [
-    { title: "Search results", where: "Typing in a search box filters a list.",
-      code: 'const songs = ["Blinding Lights", "Levitating", "Lights Up", "Peaches"];\nconst query = "light";\nconst results = songs.filter(s => s.toLowerCase().includes(query));\nconsole.log(results);' },
-    { title: "Prices in another currency", where: "map changes every item the same way.",
-      code: 'const pricesUSD = [10, 25, 4];\nconst pricesPHP = pricesUSD.map(p => p * 56);\nconsole.log(pricesPHP);' },
+    { task: "Write `addOne(arr)` that uses `.map` to add 1 to every number.", starter: "", exports: ["addOne"],
+      tests: [
+        { desc: "addOne([1, 2]) is [2, 3]", fn: 'if (typeof ex.addOne !== "function") return "No addOne function found"; const r = ex.addOne([1, 2]); return JSON.stringify(r) === "[2,3]" || "Returned " + JSON.stringify(r);' },
+        { desc: "Uses .map", fn: 'return code.includes(".map(");' }] },
+    { task: "Write `bigOnly(arr)` that uses `.filter` to keep only numbers bigger than 10.", starter: "", exports: ["bigOnly"],
+      tests: [
+        { desc: "bigOnly([5, 12, 30]) is [12, 30]", fn: 'if (typeof ex.bigOnly !== "function") return "No bigOnly function found"; const r = ex.bigOnly([5, 12, 30]); return JSON.stringify(r) === "[12,30]" || "Returned " + JSON.stringify(r);' },
+        { desc: "Uses .filter", fn: 'return code.includes(".filter(");' }] },
   ],
   realdata: [
-    { title: "Instagram-style feed", where: "Filter to posts from people you follow, then grab what to show.",
-      code: 'const posts = [\n  { user: "ana", likes: 120, following: true },\n  { user: "spam_bot", likes: 2, following: false },\n  { user: "ben", likes: 87, following: true },\n];\nconst feed = posts.filter(p => p.following).map(p => `${p.user} (${p.likes} likes)`);\nconsole.log(feed);' },
-    { title: "Cart total with reduce", where: "reduce boils a list down to one value, like a total.",
-      code: 'const cart = [\n  { item: "shirt", price: 20, qty: 2 },\n  { item: "cap", price: 15, qty: 1 },\n];\nconst total = cart.reduce((sum, line) => sum + line.price * line.qty, 0);\nconsole.log("Total:", total);' },
+    { task: "Write `names(users)` that returns just the names, using `.map`.", starter: 'const users = [\n  { name: "Ana", age: 20 },\n  { name: "Ben", age: 15 },\n];\n\n', exports: ["names"],
+      tests: [{ desc: 'names(users) is ["Ana", "Ben"]', fn: 'if (typeof ex.names !== "function") return "No names function found"; const r = ex.names([{ name: "Ana", age: 20 }, { name: "Ben", age: 15 }]); return JSON.stringify(r) === \'["Ana","Ben"]\' || "Returned " + JSON.stringify(r);' }] },
+    { task: "Write `adults(users)` that returns only the users who are 18 or older, using `.filter`.", starter: 'const users = [\n  { name: "Ana", age: 20 },\n  { name: "Ben", age: 15 },\n];\n\n', exports: ["adults"],
+      tests: [{ desc: "Keeps only Ana", fn: 'if (typeof ex.adults !== "function") return "No adults function found"; const r = ex.adults([{ name: "Ana", age: 20 }, { name: "Ben", age: 15 }]); return (Array.isArray(r) && r.length === 1 && r[0].name === "Ana") || "Returned " + JSON.stringify(r);' }] },
   ],
   debugging: [
-    { title: "Logging to find a wrong value", where: "When the answer is off, print the values step by step.",
-      code: 'const items = [{ price: "5" }, { price: 3 }];\nlet total = 0;\nfor (const it of items) {\n  console.log("adding", it.price, typeof it.price);  // spot the string!\n  total += it.price;\n}\nconsole.log("total:", total);  // "053" not 8' },
-    { title: "Catching an error safely", where: "try/catch keeps one bad piece of data from crashing the whole app.",
-      code: 'const raw = "{ bad json";\ntry {\n  const data = JSON.parse(raw);\n  console.log(data);\n} catch (err) {\n  console.log("Could not read data:", err.name);\n}' },
+    { task: "This has one typo. Run it, read the error, and fix it so it prints `hi`.", starter: 'const greeting = "hi";\nconsole.log(greting);\n',
+      tests: [{ desc: "Prints hi", fn: 'return logs[0] === "hi";' }] },
+    { task: "Something is missing in the last line. Fix the SyntaxError so it prints `8`.", starter: "function double(n) {\n  return n * 2;\n}\nconsole.log(double(4);\n",
+      tests: [{ desc: "Prints 8", fn: 'return logs.includes("8");' }] },
   ],
   breakdown: [
-    { title: "Slug for a blog URL", where: "\"My First Post!\" → my-first-post. Broken into small steps.",
-      code: 'function slugify(title) {\n  // 1. lowercase  2. trim spaces  3. drop symbols  4. spaces to dashes\n  return title.toLowerCase().trim().replace(/[^a-z0-9 ]/g, "").replaceAll(" ", "-");\n}\nconsole.log(slugify("  My First Post! "));' },
-    { title: "Validating an email (simply)", where: "Write the rules in plain words first, then code each one.",
-      code: 'function looksLikeEmail(s) {\n  const at = s.indexOf("@");           // 1. has an @\n  const dot = s.lastIndexOf(".");      // 2. has a dot after it\n  return at > 0 && dot > at + 1 && dot < s.length - 1;  // 3. stuff around both\n}\nconsole.log(looksLikeEmail("zach@mail.com"), looksLikeEmail("zach@com"));' },
+    { task: 'Write `reverse(str)` that returns the string backwards. Steps: `split("")`, then `reverse()`, then `join("")`.', starter: "", exports: ["reverse"],
+      tests: [
+        { desc: 'reverse("abc") is "cba"', fn: 'if (typeof ex.reverse !== "function") return "No reverse function found"; const r = ex.reverse("abc"); return r === "cba" || "Returned " + JSON.stringify(r);' }] },
+    { task: "Write `capitalize(word)` that makes the first letter uppercase. Steps: take `word[0]`, uppercase it with `.toUpperCase()`, then add the rest with `word.slice(1)`.", starter: "", exports: ["capitalize"],
+      tests: [
+        { desc: 'capitalize("hello") is "Hello"', fn: 'if (typeof ex.capitalize !== "function") return "No capitalize function found"; const r = ex.capitalize("hello"); return r === "Hello" || "Returned " + JSON.stringify(r);' }] },
   ],
   bigo: [
-    { title: "Checking usernames that are taken", where: "A Set answers \"is this taken?\" instantly, even with millions of users.",
-      code: 'const taken = new Set(["zach", "ana", "ben"]);\nfunction isAvailable(name) {\n  return !taken.has(name.toLowerCase());\n}\nconsole.log(isAvailable("Zach"), isAvailable("cy"));' },
-    { title: "Slow vs fast, measured", where: "Same answer, very different speed.",
-      code: 'const nums = Array.from({ length: 3000 }, (_, i) => i);\nlet t = Date.now();\nfor (const a of nums) for (const b of nums) {}  // nested: ~9 million steps\nconsole.log("nested:", Date.now() - t, "ms");\nt = Date.now();\nconst seen = new Set(nums);                     // one pass\nconsole.log("set:", Date.now() - t, "ms");' },
+    { task: 'Make a `Set` called `seen`. Add `"a"` and `"b"` to it. Then print `seen.has("a")`.', starter: "", exports: ["seen"],
+      tests: [
+        { desc: "seen has a and b", fn: 'return (ex.seen && ex.seen.has && ex.seen.has("a") && ex.seen.has("b")) || "Use const seen = new Set(); then seen.add(...)";' },
+        { desc: "Prints true", fn: 'return logs.includes("true");' }] },
+    { task: "Write `countUnique(arr)` that returns how many different values are in the array. Hint: `new Set(arr).size`.", starter: "", exports: ["countUnique"],
+      tests: [
+        { desc: "countUnique([1, 1, 2]) is 2", fn: 'if (typeof ex.countUnique !== "function") return "No countUnique function found"; return ex.countUnique([1, 1, 2]) === 2 || "Returned " + ex.countUnique([1, 1, 2]);' },
+        { desc: "countUnique([]) is 0", fn: 'return ex.countUnique([]) === 0;' }] },
   ],
   async: [
-    { title: "Loading a profile, then posts", where: "Await each step when the second one needs the first.",
-      code: 'const wait = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));\n\nasync function loadPage() {\n  const user = await wait(200, { id: 7, name: "Ana" });\n  console.log("got user", user.name);\n  const posts = await wait(200, ["hi", "gm"]);\n  console.log("got", posts.length, "posts");\n}\nloadPage();' },
-    { title: "Handling a failed request", where: "Network calls fail. Wrap await in try/catch.",
-      code: 'const failing = () => new Promise((_, reject) => setTimeout(() => reject(new Error("Network down")), 200));\n\nasync function load() {\n  try {\n    await failing();\n  } catch (err) {\n    console.log("Show error message:", err.message);\n  }\n}\nload();' },
+    { task: "Write `async function hello()` that waits with `await wait(100)`, then prints `done waiting`. Call it.", starter: "const wait = ms => new Promise(done => setTimeout(done, ms));\n\n", exports: ["hello"],
+      tests: [
+        { desc: "Uses await", fn: 'return code.includes("await") || "Use await wait(100)";' },
+        { desc: "Prints done waiting", fn: 'return logs.includes("done waiting") || "Did you call hello()?";' }] },
+    { task: "Write `async function getDouble(fetchNumber)`. It should `await fetchNumber()` and return that number times 2.", starter: "", exports: ["getDouble"],
+      tests: [
+        { desc: "Returns 42 when the number is 21", fn: 'if (typeof ex.getDouble !== "function") return "No getDouble function found"; const r = await ex.getDouble(async () => 21); return r === 42 || "Returned " + JSON.stringify(r) + ". Did you await it?";' }] },
   ],
   testing: [
-    { title: "Testing a price formatter", where: "Tests describe what the code should do, then check it.",
-      code: 'function formatPrice(n) { return "$" + n.toFixed(2); }\n\nconst cases = [[5, "$5.00"], [9.5, "$9.50"], [0, "$0.00"]];\nfor (const [input, expected] of cases) {\n  const actual = formatPrice(input);\n  console.log(actual === expected ? "PASS" : "FAIL", input, "→", actual);\n}' },
-    { title: "Testing edge cases", where: "Good tests try weird inputs, not just the happy path.",
-      code: 'function firstWord(s) { return s.split(" ")[0]; }\nconsole.log(firstWord("hello world") === "hello" ? "PASS normal" : "FAIL normal");\nconsole.log(firstWord("") === "" ? "PASS empty" : "FAIL empty");\nconsole.log(firstWord("  hi") === "hi" ? "PASS leading space" : "FAIL leading space");' },
+    { task: "Print `PASS` if `add(2, 2)` equals 4. Otherwise print `FAIL`.", starter: "function add(a, b) { return a + b; }\n\n",
+      tests: [{ desc: "Prints PASS", fn: 'if (!/add\\(\\s*2\\s*,\\s*2\\s*\\)/.test(code)) return "Check add(2, 2)"; return logs[0] === "PASS" || "You printed: " + logs[0];' }] },
+    { task: "`double` has a bug. Write a check like the last one for `double(5)`, which should be 10. It should print `FAIL`.", starter: "function double(n) { return n + 2; }\n\n",
+      tests: [{ desc: "Your check prints FAIL", fn: 'if (!/double\\(\\s*5\\s*\\)/.test(code)) return "Check double(5)"; return logs.includes("FAIL") || "You printed: " + logs.join(", ");' }] },
   ],
   aicode: [
-    { title: "AI forgot to round", where: "Money math with decimals: always check the output.",
-      code: '// AI: "splits a bill evenly"\nfunction split(total, people) {\n  return total / people;\n}\nconsole.log(split(100, 3));  // 33.333333333333336, not money!\nconsole.log((100 / 3).toFixed(2));  // fixed: "33.33"' },
-    { title: "AI mutated your data", where: "sort() changes the original array. Sneaky bug in AI code.",
-      code: 'const original = [3, 1, 2];\n// AI: "returns a sorted copy"\nfunction sortedCopy(arr) { return arr.sort(); }\nsortedCopy(original);\nconsole.log("original is now:", original);  // changed!\nconst safe = arr => [...arr].sort();       // copy first\nconsole.log(safe([3, 1, 2]));' },
+    { task: 'The AI said this "returns the first item". Fix it so `first(["a", "b"])` returns `"a"`.', starter: "function first(arr) {\n  return arr[1];\n}\n", exports: ["first"],
+      tests: [{ desc: 'first(["a", "b"]) is "a"', fn: 'const r = ex.first(["a", "b"]); return r === "a" || "Returned " + JSON.stringify(r);' }] },
+    { task: 'The AI said this "returns true if the number is positive". But 0 isn\'t positive. Fix it.', starter: "function isPositive(n) {\n  return n >= 0;\n}\n", exports: ["isPositive"],
+      tests: [
+        { desc: "isPositive(5) is true", fn: 'return ex.isPositive(5) === true;' },
+        { desc: "isPositive(0) is false", fn: 'return ex.isPositive(0) === false;' },
+        { desc: "isPositive(-2) is false", fn: 'return ex.isPositive(-2) === false;' }] },
   ],
 };
 const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
@@ -776,7 +844,7 @@ const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
    State + saving
 ---------------------------------------------------------------- */
 const LS_KEY = "groundup-v1";
-let state = { profile: null, done: {}, attempts: {}, code: {}, hints: {}, current: "hello", xp: 0, custom: [], quiz: {}, moreExamples: {} };
+let state = { profile: null, done: {}, attempts: {}, code: {}, hints: {}, current: "hello", xp: 0, custom: [], quiz: {} };
 try { const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (saved) state = Object.assign(state, saved); } catch (e) {}
 
 let docRef = null, saving = false, dirty = false, saveTimer = null;
@@ -894,7 +962,7 @@ function runInWorker(payload) {
 async function runCode(code, lesson) {
   // Give code with timers (setTimeout, await) a moment to finish printing.
   const usesTime = /setTimeout|await|Promise/.test(code);
-  const payload = { code, wait: (lesson && lesson.wait) || (usesTime ? 1200 : 60), exportsList: (lesson && lesson.exports) || [], tests: ((lesson && lesson.tests) || []).map(t => ({ fn: t.fn })) };
+  const payload = { code, wait: usesTime ? 1200 : 60, exportsList: (lesson && lesson.exports) || [], tests: ((lesson && lesson.tests) || []).map(t => ({ fn: t.fn })) };
   if (runMode === "worker" && WORKER_URL) {
     try {
       const r = await runInWorker(payload);
@@ -1093,7 +1161,6 @@ function renderLesson() {
   const root = $("#lesson");
   const pos = lessonPosition(l);
   const unit = UNITS.find(u => u.id === l.unit);
-  const run = lastRun[l.id];
   let h = "";
 
   h += '<div><div class="eyebrow">' + (unit ? "<span>" + esc(unit.name) + "</span><span>·</span><span>Lesson " + pos + " of " + LESSONS.length + "</span>" : '<span>Made for you</span><span class="pill">' + esc(l.kind || "ai") + "</span>") + (state.done[l.id] ? '<span class="pill" style="background:var(--ok-soft);color:var(--ok)">done</span>' : "") + "</div>";
@@ -1117,19 +1184,22 @@ function renderLesson() {
     }).join("");
     if (state.done[l.id]) h += successBanner(l, true);
   } else {
-    const exs = examplesFor(l);
-    if (exs.length) {
-      h += '<section class="examples"><div class="examples-head"><h2>Examples</h2><span>' + exs.length + " · run any of them</span></div>";
-      h += exs.map((ex, i) => '<div class="example"><div class="example-head"><div class="ex-title"><span class="ex-kind">' + (i === 0 ? "the basics" : ex.ai ? "made for you" : "real world") + "</span>" + (ex.title ? "<b>" + esc(ex.title) + "</b>" : "") + '</div><button class="btn small" data-act="run-example" data-ex="' + i + '">Run it</button></div>' +
-        (ex.where ? '<p class="ex-where">' + esc(ex.where) + "</p>" : "") +
-        "<pre>" + esc(ex.code) + '</pre><div class="out" id="exOut' + i + '" hidden></div></div>').join("");
-      h += '<button class="btn more-ex" data-act="more-example"' + (moreExBusy ? " disabled" : "") + ">" + (moreExBusy ? '<span class="loading-dots">Writing a new example</span>' : "+ Show me another example") + "</button></section>";
+    if (l.example) {
+      h += '<div class="example"><div class="example-head"><span>example</span><button class="btn small" data-act="run-example">Run it</button></div><pre>' + esc(l.example) + '</pre><div class="out" id="exOut" hidden></div></div>';
     }
-    h += '<div class="task"><div class="task-label">Your turn</div><div class="prose">' + md(l.task) + "</div>" + checksHTML(l, run) + "</div>";
-    const code = state.code[l.id] !== undefined ? state.code[l.id] : (l.starter || "");
+    const exs = exercisesOf(l);
+    const ex = currentEx(l);
+    const run = lastRun[ex.key];
+    if (exs.length > 1) {
+      h += '<div class="steps" role="tablist" aria-label="Exercises">' + exs.map((e, i) =>
+        '<button class="step' + (e.key === ex.key ? " on" : "") + (exDone(l, e) ? " done" : "") + '" role="tab" aria-selected="' + (e.key === ex.key) + '" data-act="go-ex" data-i="' + i + '"><span class="dot">' + (exDone(l, e) ? "✓" : i + 1) + "</span>" + esc(e.label) + "</button>").join("") +
+        '<button class="step more" data-act="practice">+ Another exercise</button></div>';
+    }
+    h += '<div class="task"><div class="task-label">' + (exs.length > 1 ? esc(ex.label) : "Your turn") + '</div><div class="prose">' + md(ex.task) + "</div>" + checksHTML(ex, run) + "</div>";
+    const code = state.code[ex.key] !== undefined ? state.code[ex.key] : (ex.starter || "");
     h += '<div class="workbench"><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true">1</pre>' +
       '<textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" placeholder="// type your code here">' + esc(code) + "</textarea></div>" +
-      '<div class="bar"><button class="btn primary" data-act="run">' + (l.tests ? "Run & check" : "Run") + '</button>' +
+      '<div class="bar"><button class="btn primary" data-act="run">' + (ex.tests ? "Run & check" : "Run") + '</button>' +
       (l.type === "ai" ? '<button class="btn" data-act="ai-check">Check with tutor</button>' : "") +
       '<button class="btn" data-act="hint">Hint</button><button class="btn" data-act="reset">Reset</button><span class="kbd">Ctrl/⌘ + Enter</span></div>' +
       '<div class="console" id="console">' + consoleHTML(run) + "</div></div>";
@@ -1166,8 +1236,50 @@ function successBanner(l, quiet) {
     (next ? '<button class="btn primary" data-go="' + next.id + '">Next: ' + esc(next.title) + " →</button>" : "") + "</div></div>";
 }
 
+/* Exercises: warm-ups first, then the lesson's own task as the challenge.
+   The challenge keeps the lesson's id as its key so earlier progress still counts. */
+function exercisesOf(l) {
+  if (l.type === "quiz") return [];
+  const main = { key: l.id, label: "Challenge", task: l.task, starter: l.starter, exports: l.exports, tests: l.tests, main: true };
+  if (l.type === "ai") return [main];
+  return (WARMUPS[l.id] || []).map((w, i) => Object.assign({ key: l.id + "#w" + (i + 1), label: "Warm-up " + (i + 1) }, w)).concat(main);
+}
+function exDone(l, e) { return !!(state.exDone && state.exDone[e.key]) || (e.main && !!state.done[l.id]); }
+function currentEx(l) {
+  const exs = exercisesOf(l);
+  state.exIdx = state.exIdx || {};
+  let i = state.exIdx[l.id];
+  if (i === undefined || !exs[i]) {
+    i = exs.findIndex(e => !exDone(l, e));
+    if (i < 0) i = exs.length - 1;
+  }
+  return exs[i];
+}
+function goEx(i) {
+  const l = findLesson(state.current);
+  state.exIdx = state.exIdx || {};
+  state.exIdx[l.id] = i;
+  scheduleSave();
+  const y = $("#main").scrollTop;
+  renderLesson();
+  $("#main").scrollTop = y;
+}
+
 function feedbackHTML(l) {
-  const run = lastRun[l.id];
+  const ex = currentEx(l);
+  const run = lastRun[ex.key];
+  if (!ex.main) {
+    if (run && run.passed) {
+      const exs = exercisesOf(l);
+      const i = exs.findIndex(e => e.key === ex.key);
+      const nxt = exs[i + 1];
+      return '<div class="banner ok"><p><strong>Nice, warm-up done.</strong>+5 XP. ' + (nxt ? "Next up: " + esc(nxt.label) + "." : "") + '</p><div class="actions">' +
+        (nxt ? '<button class="btn primary" data-act="go-ex" data-i="' + (i + 1) + '">' + esc(nxt.label) + " →</button>" : "") + "</div></div>";
+    }
+    const f = state.attempts[ex.key] || 0;
+    if (run && !run.passed && f >= 2) return '<div class="banner warn"><p><strong>Stuck? Totally normal.</strong>Ask the tutor for a nudge.</p><div class="actions"><button class="btn primary" data-act="hint">Get a hint</button></div></div>';
+    return "";
+  }
   if (l.type === "ai") {
     const fb = aiFeedback[l.id];
     if (fb === "loading") return '<div class="banner warn"><p class="loading-dots">Tutor is checking your code</p></div>';
@@ -1195,7 +1307,7 @@ function setupEditor() {
   };
   sync();
   ta.addEventListener("scroll", () => { gutter.scrollTop = ta.scrollTop; });
-  ta.addEventListener("input", () => { state.code[state.current] = ta.value; sync(); scheduleSave(); });
+  ta.addEventListener("input", () => { state.code[currentEx(findLesson(state.current)).key] = ta.value; sync(); scheduleSave(); });
   ta.addEventListener("keydown", e => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doRun(); return; }
     if (e.key === "Tab" && !e.shiftKey) {
@@ -1246,67 +1358,46 @@ async function doRun() {
   const l = findLesson(state.current);
   const ta = $("#code");
   if (!l || !ta) return;
+  const ex = currentEx(l);
   const btn = document.querySelector('[data-act="run"]');
   btn.disabled = true; btn.textContent = "Running…";
-  const run = await runCode(ta.value, l.type === "ai" ? null : l);
-  btn.disabled = false; btn.textContent = l.tests ? "Run & check" : "Run";
-  if (l.tests) {
-    run.passed = !run.error && l.tests.every((t, i) => t.optional || (run.results[i] && run.results[i].ok));
-    if (run.passed) complete(l);
-    else state.attempts[l.id] = (state.attempts[l.id] || 0) + 1;
+  const run = await runCode(ta.value, l.type === "ai" ? null : ex);
+  btn.disabled = false; btn.textContent = ex.tests ? "Run & check" : "Run";
+  if (ex.tests) {
+    run.passed = !run.error && ex.tests.every((t, i) => t.optional || (run.results[i] && run.results[i].ok));
+    if (run.passed) {
+      if (ex.main) complete(l);
+      else if (!exDone(l, ex)) {
+        state.exDone = state.exDone || {};
+        state.exDone[ex.key] = true;
+        state.xp = (state.xp || 0) + 5;
+        renderHeader();
+      }
+    } else state.attempts[ex.key] = (state.attempts[ex.key] || 0) + 1;
     scheduleSave();
   }
-  lastRun[l.id] = run;
+  lastRun[ex.key] = run;
   $("#console").innerHTML = consoleHTML(run);
-  if (l.tests) {
-    const c = $("#checks"); if (c) c.outerHTML = checksHTML(l, run);
+  if (ex.tests) {
+    const c = $("#checks"); if (c) c.outerHTML = checksHTML(ex, run);
   }
-  $("#feedback").innerHTML = feedbackHTML(l);
-  if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-function examplesFor(l) {
-  const list = [];
-  if (l.example) list.push({ title: "", where: "", code: l.example });
-  return list.concat(SCENARIOS[l.id] || [], ((state.moreExamples || {})[l.id] || []).map(e => Object.assign({ ai: true }, e)));
-}
-
-let moreExBusy = false;
-async function moreExample() {
-  const l = findLesson(state.current);
-  const s = await getSample();
-  if (!s) { aiAvailable = false; renderMsgs(); openTutor(); return; }
-  const have = examplesFor(l).map(e => "- " + (e.title || "basic example")).join("\n");
-  const prompt = "You write runnable JavaScript examples for \"Ground Up\", a beginner coding course.\n" + profileLine() +
-    "\n\nLesson: " + l.title + "\n" + l.explain + "\n\nExamples they've already seen:\n" + have +
-    "\n\nWrite ONE new example of this lesson's idea, set in a different real-world scenario (an app, game, store, social media, school, work tool, etc.). Rules:\n- Plain JS that runs as-is and prints results with console.log. No DOM, fetch, imports or user input.\n- Under 14 lines. Short comments where they help.\n- Only use concepts from this lesson or earlier basics.\n\nReturn ONLY JSON: {\"title\": string of 2-5 words, \"where\": one short sentence on where you'd see this in real life, \"code\": string}";
-  moreExBusy = true; renderLesson();
-  try {
-    const r = await s.json(prompt, { modelTier: "default", cache: false });
-    if (r && r.code) {
-      state.moreExamples = state.moreExamples || {};
-      state.moreExamples[l.id] = (state.moreExamples[l.id] || []).concat({ title: String(r.title || "Another example"), where: String(r.where || ""), code: String(r.code) }).slice(-6);
-      scheduleSave();
-    }
-  } catch (e) { pushNote(e && e.code === "rate_limited" ? "Claude is busy, try again in a minute." : "Couldn't write an example. Try again."); }
-  moreExBusy = false;
-  if (state.current === l.id) {
+  if (run.passed && !ex.main) {
+    // Stay on this warm-up so the "done" message shows; its button moves on.
+    state.exIdx = state.exIdx || {};
+    state.exIdx[l.id] = exercisesOf(l).findIndex(e => e.key === ex.key);
     const y = $("#main").scrollTop;
     renderLesson();
     $("#main").scrollTop = y;
-    const last = document.querySelectorAll(".examples .example");
-    if (last.length) last[last.length - 1].scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  } else $("#feedback").innerHTML = feedbackHTML(l);
+  if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-async function runExample(i) {
+async function runExample() {
   const l = findLesson(state.current);
-  const ex = examplesFor(l)[i];
-  const out = $("#exOut" + i);
-  if (!ex || !out) return;
+  const out = $("#exOut");
   out.hidden = false;
   out.textContent = "running…";
-  const r = await runCode(ex.code, { tests: [], wait: 1200 });
+  const r = await runCode(l.example, { tests: [] });
   out.textContent = (r.logs || []).join("\n") + (r.error ? (r.logs && r.logs.length ? "\n" : "") + r.error.name + ": " + r.error.message : "") || "(nothing printed)";
 }
 
@@ -1350,6 +1441,7 @@ async function generateLesson(kind, opts) {
   const base = opts.base;
   let what = "";
   if (kind === "warm-up") what = "The learner is stuck on the lesson \"" + base.title + "\". Its task: " + base.task + "\nMake an EASIER warm-up that practices the same core idea in a smaller step. Don't solve the original task.";
+  else if (kind === "practice") what = "The learner wants one more practice exercise for the lesson \"" + base.title + "\" (lesson idea: " + base.explain.slice(0, 400) + "). Make an EASY-to-medium exercise on the same idea, different from: " + exercisesOf(base).map(e => e.task).join(" | ") + ". Only use concepts from this lesson and earlier basics. Nothing they haven't learned yet.";
   else if (kind === "bonus") what = "The learner breezed through \"" + base.title + "\" (task: " + base.task + "). Make a harder bonus challenge on the same idea: a realistic mini-problem a junior engineer might face.";
   else what = "Teach this topic: " + opts.topic + ".\nPick the format that fits. If it's a coding concept you can practice in plain JS, make a coding lesson (example + task + starter). If it's a tool, platform, process or concept (like AWS, Jira, Kubernetes, Kafka, Figma, OAuth), make a QUIZ lesson instead: set example, task and starter to empty strings and add \"questions\": 4-5 practical scenario questions, each {\"q\": string, \"options\": [3 strings], \"answer\": index of the right option, \"why\": one short sentence}.";
   const prompt = "You write mini coding lessons for \"Ground Up\", a JavaScript fundamentals course.\n" + profileLine() + "\n\n" + what +
@@ -1437,15 +1529,16 @@ function buildContext() {
   if (l.type === "quiz") {
     c += "\n(This is a quiz lesson.)\n";
   } else {
-    c += "\nTask: " + l.task + "\n";
-    if (l.tests) c += "Checks: " + l.tests.map(t => t.desc).join("; ") + "\n";
-    const code = $("#code") ? $("#code").value : (state.code[l.id] || "");
+    const ex = currentEx(l);
+    c += "\nCurrent exercise (" + ex.label + "): " + ex.task + "\n";
+    if (ex.tests) c += "Checks: " + ex.tests.map(t => t.desc).join("; ") + "\n";
+    const code = $("#code") ? $("#code").value : (state.code[ex.key] || "");
     c += "\n## Learner's code right now\n```js\n" + (code.trim() ? code : "// (empty)") + "\n```\n";
-    const run = lastRun[l.id];
+    const run = lastRun[ex.key];
     if (run) {
       c += "\n## Last run\nOutput: " + ((run.logs || []).join(" | ") || "(nothing)") + "\n";
       if (run.error) c += "Error: " + run.error.name + ": " + run.error.message + (run.error.line ? " (line " + run.error.line + ")" : "") + "\n";
-      if (l.tests && run.results) c += "Checks: " + l.tests.map((t, i) => t.desc + " = " + (run.results[i] && run.results[i].ok ? "pass" : "FAIL" + (run.results[i] && run.results[i].msg ? " (" + run.results[i].msg + ")" : ""))).join("; ") + "\n";
+      if (ex.tests && run.results) c += "Checks: " + ex.tests.map((t, i) => t.desc + " = " + (run.results[i] && run.results[i].ok ? "pass" : "FAIL" + (run.results[i] && run.results[i].msg ? " (" + run.results[i].msg + ")" : ""))).join("; ") + "\n";
     }
   }
   const done = LESSONS.filter(x => state.done[x.id]).map(x => x.title);
@@ -1534,12 +1627,13 @@ document.addEventListener("click", e => {
   const act = t.dataset.act;
   const l = findLesson(state.current);
   if (act === "run") doRun();
-  else if (act === "run-example") runExample(Number(t.dataset.ex || 0));
-  else if (act === "more-example") moreExample();
+  else if (act === "run-example") runExample();
   else if (act === "ai-check") aiCheck();
   else if (act === "hint") ask(PRESETS.hint());
   else if (act === "explain-error") ask("I got this error. What does it mean in plain words, and where should I look?");
-  else if (act === "reset") { delete state.code[l.id]; delete lastRun[l.id]; scheduleSave(); renderLesson(); }
+  else if (act === "reset") { const k = currentEx(l).key; delete state.code[k]; delete lastRun[k]; scheduleSave(); renderLesson(); }
+  else if (act === "go-ex") goEx(Number(t.dataset.i));
+  else if (act === "practice") generateLesson("practice", { base: l });
   else if (act === "skip") { complete(l); const n = nextLesson(l); if (n) go(n.id); else renderLesson(); }
   else if (act === "warmup") generateLesson("warm-up", { base: l });
   else if (act === "bonus") generateLesson("bonus", { base: l });
