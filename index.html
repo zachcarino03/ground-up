@@ -1452,15 +1452,38 @@ function answerQuiz(qi, oi) {
   $("#main").scrollTop = y;
 }
 
+/* What each lesson teaches, so Claude only uses ideas the learner has already seen. */
+const LEARNS = {
+  hello: "console.log and text in quotes", variables: "let and const variables", types: "strings, numbers, booleans and typeof",
+  math: "+ - * / %, joining text with +, template literals with backticks and ${}", compare: "=== !== > < >= <=",
+  ifelse: "if / else if / else", logic: "&& (and), || (or), ! (not)", forloop: "for loops", whileloop: "while loops",
+  arrays: "arrays, [index], .length, .push", looparrays: "for...of loops over arrays", functions: "writing and calling functions with parameters",
+  return: "return values from functions", grade: "ifs and several returns inside a function", vowels: "looping over strings, .includes, .toLowerCase",
+  objects: "objects and dot access", methods: ".map, .filter and arrow functions", realdata: "arrays of objects, chaining .filter and .map",
+  debugging: "reading error messages", breakdown: "planning steps; split, reverse, join, replaceAll, slice, toUpperCase", bigo: "Set and why nested loops are slow",
+  async: "async / await, Promises and setTimeout", testing: "writing PASS / FAIL checks", aicode: "spotting edge cases and off-by-one bugs",
+};
+function scopeLine(l) {
+  const base = (l && l.parent && BY_ID[l.parent]) || l;
+  const i = LESSONS.indexOf(base);
+  const ids = LESSONS.map(x => x.id).filter(id => LEARNS[id]);
+  const learned = i >= 0 ? LESSONS.slice(0, i + 1).map(x => x.id).filter(id => LEARNS[id]) : ids.filter(id => state.done[id]);
+  const notYet = ids.filter(id => !learned.includes(id));
+  return "STRICT SCOPE. The learner has ONLY learned: " + (learned.map(id => LEARNS[id]).join("; ") || "nothing yet") + ".\n" +
+    (notYet.length ? "They have NOT learned these yet, so do NOT use them anywhere (example, task, starter, hints): " + notYet.map(id => LEARNS[id]).join("; ") + ". " +
+      "If functions aren't in the learned list, write plain top-level code with variables and console.log: no `function`, no `return`, no arrow functions." : "");
+}
+
 async function generateLesson(kind, opts) {
   const s = await getSample();
   if (!s) { pushNote("Making lessons needs Claude, which isn't available in this view."); openTutor(); return; }
   const base = opts.base;
   let what = "";
-  if (kind === "warm-up") what = "The learner is stuck on the lesson \"" + base.title + "\". Its task: " + base.task + "\nMake an EASIER warm-up that practices the same core idea in a smaller step. Don't solve the original task.";
-  else if (kind === "practice") what = "The learner wants one more practice exercise for the lesson \"" + base.title + "\" (lesson idea: " + base.explain.slice(0, 400) + "). Make an EASY-to-medium exercise on the same idea, different from: " + exercisesOf(base).map(e => e.task).join(" | ") + ". Only use concepts from this lesson and earlier basics. Nothing they haven't learned yet.";
-  else if (kind === "bonus") what = "The learner breezed through \"" + base.title + "\" (task: " + base.task + "). Make a harder bonus challenge on the same idea: a realistic mini-problem a junior engineer might face.";
-  else what = "Teach this topic: " + opts.topic + ".\nPick the format that fits. If it's a coding concept you can practice in plain JS, make a coding lesson (example + task + starter). If it's a tool, platform, process or concept (like AWS, Jira, Kubernetes, Kafka, Figma, OAuth), make a QUIZ lesson instead: set example, task and starter to empty strings and add \"questions\": 4-5 practical scenario questions, each {\"q\": string, \"options\": [3 strings], \"answer\": index of the right option, \"why\": one short sentence}.";
+  if (kind === "warm-up") what = "The learner is stuck on the lesson \"" + base.title + "\". Its task: " + base.task + "\nMake an EASIER warm-up that practices the same core idea in a smaller step. Don't solve the original task.\n" + scopeLine(base);
+  else if (kind === "practice") what = "The learner wants one more practice exercise for the lesson \"" + base.title + "\" (lesson idea: " + base.explain.slice(0, 400) + "). Make an EASY exercise on the same idea, different from: " + exercisesOf(base).map(e => e.task).join(" | ") + ".\n" + scopeLine(base);
+  else if (kind === "bonus") what = "The learner finished \"" + base.title + "\" (task: " + base.task + ") on the first try. Make a bonus exercise that is only A LITTLE harder: one small step up from that task, on the same idea. Not a big jump, not a multi-part problem.\n" + scopeLine(base);
+  else what = "Teach this topic: " + opts.topic + ".\nFor context, " + scopeLine(null).replace("STRICT SCOPE. ", "") + " Build on what they know, and briefly explain anything new you need.\n" +
+    "\nPick the format that fits. If it's a coding concept you can practice in plain JS, make a coding lesson (example + task + starter). If it's a tool, platform, process or concept (like AWS, Jira, Kubernetes, Kafka, Figma, OAuth), make a QUIZ lesson instead: set example, task and starter to empty strings and add \"questions\": 4-5 practical scenario questions, each {\"q\": string, \"options\": [3 strings], \"answer\": index of the right option, \"why\": one short sentence}.";
   const prompt = "You write mini coding lessons for \"Ground Up\", a JavaScript fundamentals course.\n" + profileLine() + "\n\n" + what +
     "\n\nRules:\n- explain: 2-4 short paragraphs or a bullet list. Plain casual words. Define any technical term in a few words. Under 110 words. Markdown allowed: `code`, **bold**, - bullets, ```js blocks.\n- example: runnable JS using console.log, under 12 lines.\n- task: one clear task in 1-2 sentences, doable in plain JS with console.log (no DOM, no fetch, no imports). Mention exact function names if they should write one.\n- starter: starter code, can be a few lines or comments.\n\nReturn ONLY JSON: {\"title\": string of 2-5 words, \"explain\": string, \"example\": string, \"task\": string, \"starter\": string}";
   pushNote("Building a " + (kind === "topic" ? "lesson on " + opts.topic : kind) + "…");
@@ -1579,7 +1602,9 @@ async function ask(text) {
   const prompt =
     "You are the tutor inside \"Ground Up\", a self-paced course teaching software engineering fundamentals using JavaScript. The learner wants to actually understand code instead of vibecoding.\n" +
     profileLine() + "\n\nHow to talk:\n- Casual and warm, like a smart friend. No corporate tone.\n- Short. Usually 2-5 sentences, under ~120 words unless they ask for more.\n- Plain words. If you use a technical term, define it in a few words.\n- Tiny ```js snippets only when they help.\n- Don't hand over full solutions. Nudge, ask a guiding question, point at the specific line in their code. Only give a near-full answer when they say they're really stuck.\n- If their code passes, hype them briefly and maybe add one insight.\n- Use markdown sparingly: `code`, **bold**, short bullet lists.\n\n" +
-    buildContext() + "\n\n## Chat so far\n" + (history.map(m => (m.role === "user" ? "Learner: " : "Tutor: ") + m.text).join("\n") || "(start)") +
+    buildContext() + "\n\n## What they know\n" + scopeLine(findLesson(state.current)) +
+    "\nKeep your explanations and code snippets inside what they've learned. If they ask about something they haven't learned yet, give a short, simple answer and say which lesson covers it." +
+    "\n\n## Chat so far\n" + (history.map(m => (m.role === "user" ? "Learner: " : "Tutor: ") + m.text).join("\n") || "(start)") +
     "\n\nLearner: " + text + "\nTutor:";
   abortCtl = new AbortController();
   try {
