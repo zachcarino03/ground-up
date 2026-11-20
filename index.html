@@ -124,6 +124,27 @@ pre.cb code { background: none; border: 0; padding: 0; font-size: inherit; color
 .example pre { margin: 0; padding: 14px; color: var(--code-fg); font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
 .example .out { border-top: 1px dashed rgba(255,255,255,.12); padding: 10px 14px; font-family: var(--font-mono); font-size: 13px; color: #9FE3C1; white-space: pre-wrap; }
 
+.term-note { margin: 0; font-size: 14px; color: var(--muted); }
+.term-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.term-steps li { padding-left: 4px; }
+.term-steps p { margin: 0 0 6px; font-size: 15px; }
+.term-steps p code, .term-note code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+.cmd { display: flex; align-items: flex-start; gap: 8px; background: var(--code-bg); border-radius: 8px; padding: 8px 8px 8px 12px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; color: var(--code-fg); font-size: 13px; line-height: 1.6; padding-block: 2px; }
+.cmd .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.2); flex: none; }
+.actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tables { display: flex; flex-direction: column; gap: 4px; }
+.tables span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.tables pre { margin: 0; font-size: 13px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow-x: auto; }
+.preview-wrap { border-top: 1px solid rgba(255,255,255,.07); padding: 10px 14px 0; }
+.preview-wrap .clabel { font-size: 11px; color: var(--code-dim); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; font-family: var(--font-mono); }
+iframe.preview { display: block; width: 100%; height: 260px; border: 0; border-radius: 6px; background: #fff; }
+iframe.ex-frame { height: 200px; }
+.sql-wrap { overflow-x: auto; margin-bottom: 6px; }
+table.sql { border-collapse: collapse; font-size: 13px; min-width: 50%; }
+table.sql th, table.sql td { border: 1px solid rgba(255,255,255,.14); padding: 4px 10px; text-align: left; font-variant-numeric: tabular-nums; }
+table.sql th { color: var(--code-dim); font-weight: 500; }
+.example .out table.sql { color: var(--code-fg); }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: -10px; }
 .step { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
 .step .dot { width: 20px; height: 20px; font-size: 11px; font-family: var(--font-mono); }
@@ -286,8 +307,15 @@ const UNITS = [
   { id: "u3", name: "Loops and lists" },
   { id: "u4", name: "Functions" },
   { id: "u5", name: "Working with data" },
+  { id: "ujs", name: "More JavaScript" },
   { id: "u6", name: "Think like an engineer" },
-  { id: "u7", name: "Real-world SWE" },
+  { id: "udsa", name: "Data structures & algorithms" },
+  { id: "ucli", name: "The command line" },
+  { id: "ugit", name: "Git" },
+  { id: "ugh", name: "GitHub" },
+  { id: "uweb", name: "Building for the web" },
+  { id: "ube", name: "Backend & databases" },
+  { id: "u7", name: "Professional practice" },
   { id: "u8", name: "The tech world" },
 ];
 
@@ -505,7 +533,7 @@ const LESSONS = [
     { desc: "Fast on 30,000 items", optional: true, fn: 'const big = Array.from({length: 30000}, (_, i) => i); const t = Date.now(); ex.hasDuplicate(big); const ms = Date.now() - t; return ms < 150 || "Took " + ms + "ms. Try a Set.";' },
   ] },
 /* ---------- Unit 7 ---------- */
-{ id: "async", unit: "u7", title: "Waiting for things",
+{ id: "async", unit: "ujs", title: "Waiting for things",
   explain: "Some things take time, like loading data from a server. JavaScript doesn't freeze while it waits. It gets a **Promise**: an IOU that says \"the value is coming\".\n\nInside an `async` function, `await` pauses until the promise is done and hands you the value:\n\n```js\nasync function load() {\n  const data = await getData();\n  return data;\n}\n```\n\nThis is how apps talk to APIs.",
   example: 'const wait = ms => new Promise(done => setTimeout(done, ms));\n\nasync function demo() {\n  console.log("loading...");\n  await wait(300);\n  console.log("done!");\n}\ndemo();',
   task: 'Write `async function getUserName(fetchUser)`. It should `await fetchUser()`, which gives back an object like `{ name: "ana" }`, and return the name in UPPERCASE.',
@@ -514,7 +542,7 @@ const LESSONS = [
     { desc: 'Returns "ANA" for { name: "ana" }', fn: 'if (typeof ex.getUserName !== "function") return "No getUserName function found"; const r = await ex.getUserName(async () => ({ name: "ana" })); return r === "ANA" || "Returned " + JSON.stringify(r);' },
     { desc: "Actually awaits a slow fetch", fn: 'const slow = () => new Promise(d => setTimeout(() => d({ name: "lu" }), 40)); const r = await ex.getUserName(slow); return r === "LU" || "Returned " + JSON.stringify(r) + ". Did you await it?";' },
   ] },
-{ id: "web", unit: "u7", title: "How the web works", type: "quiz",
+{ id: "web", unit: "uweb", title: "How the web works", type: "quiz",
   explain: "Every app you've vibecoded runs on this.\n\n- Your browser is the **client**. It asks a **server** for stuff.\n- They talk using **HTTP** requests: \"GET me this page\", \"POST this new message\".\n- An **API** is the list of requests a server accepts.\n- Data usually travels as **JSON**, text that looks just like a JS object.\n- Every response has a **status code**: 200 means OK, 404 means not found, 500 means the server broke.",
   questions: [
     { q: "You open a website. What's actually happening?", options: ["Your browser asks a server for files and data", "The site is already stored on your laptop", "The site is emailed to your browser"], answer: 0, why: "The browser (client) sends a request, the server sends back HTML, CSS, JS and data." },
@@ -523,7 +551,7 @@ const LESSONS = [
     { q: "Which request would you use to create a new post?", options: ["GET", "POST", "DELETE"], answer: 1, why: "GET reads data. POST sends new data. DELETE removes it." },
     { q: 'What is this? {"name": "Ana", "age": 20}', options: ["JSON", "HTML", "SQL"], answer: 0, why: "JSON is how most APIs send data. It maps straight onto JS objects." },
   ] },
-{ id: "tools", unit: "u7", title: "Git and your tools", type: "quiz",
+{ id: "tools", unit: "ugh", title: "Review: Git and your tools", type: "quiz",
   explain: "The tools every engineer uses daily:\n\n- **Terminal**: type commands instead of clicking.\n- **Git**: save points for your code. Each **commit** is a snapshot with a message.\n- **Branch**: a separate copy to work on without breaking the main version.\n- **Pull request**: \"here's my branch, please review and merge it\".\n- **npm packages**: code other people wrote that you install and use.\n- **.env files**: where secrets like API keys live, never committed to git.",
   questions: [
     { q: "What does a git commit do?", options: ["Uploads your site to the internet", "Saves a snapshot of your code with a message", "Deletes old files"], answer: 1, why: "Commits are save points. You can always go back to one." },
@@ -620,6 +648,312 @@ const LESSONS = [
     { q: "What makes something an 'agent'?", options: ["It has a cute name", "It can call tools and take multiple steps on its own", "It runs offline"], answer: 1, why: "An agent loops: think, use a tool, look at the result, decide the next step." },
   ] },
 ];
+/* ---------------------------------------------------------------
+   Full syllabus: more JavaScript, data structures, command line,
+   Git, GitHub, web, backend & databases, professional practice.
+---------------------------------------------------------------- */
+LESSONS.push(
+/* ---------- More JavaScript ---------- */
+{ id: "js-errors", unit: "ujs", title: "Handling errors",
+  explain: "Things go wrong: bad input, missing data, a server that's down. Instead of crashing, you can **catch** errors:\n\n```js\ntry {\n  riskyThing();\n} catch (err) {\n  console.log(\"Something broke:\", err.message);\n}\n```\n\nYou can also **throw** your own error when something is wrong: `throw new Error(\"Age can't be negative\")`. That stops the function right there.",
+  example: 'function divide(a, b) {\n  if (b === 0) throw new Error("Can\'t divide by zero");\n  return a / b;\n}\ntry {\n  console.log(divide(10, 2));\n  console.log(divide(1, 0));\n} catch (err) {\n  console.log("Error:", err.message);\n}',
+  task: "Write `parseAge(text)` that turns text into a number with `Number(text)`. If the result isn't a number (check with `Number.isNaN`) or is below 0, **throw** an error. Then write `safeAge(text)` that calls `parseAge` inside `try`/`catch` and returns `null` if it throws.",
+  starter: "", exports: ["parseAge", "safeAge"],
+  tests: [
+    { desc: 'parseAge("21") returns 21', fn: 'if (typeof ex.parseAge !== "function") return "No parseAge function found"; return ex.parseAge("21") === 21;' },
+    { desc: 'parseAge("abc") throws', fn: 'try { ex.parseAge("abc"); return "It didn\'t throw"; } catch (e) { return true; }' },
+    { desc: 'parseAge("-5") throws', fn: 'try { ex.parseAge("-5"); return "It didn\'t throw"; } catch (e) { return true; }' },
+    { desc: 'safeAge("30") is 30 and safeAge("hi") is null', fn: 'if (typeof ex.safeAge !== "function") return "No safeAge function found"; return (ex.safeAge("30") === 30 && ex.safeAge("hi") === null) || "safeAge(\\"hi\\") returned " + JSON.stringify(ex.safeAge("hi"));' },
+  ] },
+{ id: "js-classes", unit: "ujs", title: "Classes",
+  explain: "A **class** is a blueprint for making objects that have data and functions together. Functions inside a class are called **methods**.\n\n```js\nclass Dog {\n  constructor(name) {\n    this.name = name;\n  }\n  bark() {\n    return `${this.name} says woof`;\n  }\n}\nconst rex = new Dog(\"Rex\");\nrex.bark(); // Rex says woof\n```\n\n`new` makes a fresh object from the blueprint. `constructor` runs once when it's made. `this` means \"the object this method belongs to\".",
+  example: "class Counter {\n  constructor() {\n    this.count = 0;\n  }\n  add() {\n    this.count++;\n  }\n}\nconst c = new Counter();\nc.add();\nc.add();\nconsole.log(c.count); // 2",
+  task: "Write a class `BankAccount`. It starts with `balance` at 0. `deposit(amount)` adds to it. `withdraw(amount)` subtracts, but if there isn't enough money it **throws** an error and leaves the balance alone.",
+  starter: "class BankAccount {\n  // your code here\n}\n", exports: ["BankAccount"],
+  tests: [
+    { desc: "A new account has balance 0", fn: 'if (typeof ex.BankAccount !== "function") return "No BankAccount class found"; return new ex.BankAccount().balance === 0;' },
+    { desc: "deposit(50) then withdraw(20) leaves 30", fn: 'const a = new ex.BankAccount(); a.deposit(50); a.withdraw(20); return a.balance === 30 || "balance is " + a.balance;' },
+    { desc: "Withdrawing too much throws and keeps the balance", fn: 'const a = new ex.BankAccount(); a.deposit(30); try { a.withdraw(100); return "It didn\'t throw"; } catch (e) { return a.balance === 30 || "balance changed to " + a.balance; }' },
+  ] },
+{ id: "js-recursion", unit: "ujs", title: "Recursion",
+  explain: "A **recursive** function calls itself on a smaller piece of the problem, until it reaches a case simple enough to answer straight away. That's the **base case**.\n\n```js\nfunction countdown(n) {\n  if (n === 0) return;   // base case: stop\n  console.log(n);\n  countdown(n - 1);      // a smaller problem\n}\n```\n\nForget the base case and it calls itself forever, which crashes with a \"stack overflow\". Recursion is great for things inside things, like folders inside folders.",
+  example: "function sumTo(n) {\n  if (n === 1) return 1;\n  return n + sumTo(n - 1);\n}\nconsole.log(sumTo(4)); // 4 + 3 + 2 + 1 = 10",
+  task: "Write `factorial(n)` using recursion: `factorial(4)` is 4 × 3 × 2 × 1 = 24, and `factorial(0)` is 1. Then write `countFiles(folder)`. A folder looks like `{ files: 2, folders: [ ...more folders ] }`. Return the total number of files, including everything in nested folders.",
+  starter: "", exports: ["factorial", "countFiles"],
+  tests: [
+    { desc: "factorial(0) is 1 and factorial(5) is 120", fn: 'if (typeof ex.factorial !== "function") return "No factorial function found"; return (ex.factorial(0) === 1 && ex.factorial(5) === 120) || "factorial(5) returned " + ex.factorial(5);' },
+    { desc: "factorial calls itself", fn: 'return (code.match(/factorial\\s*\\(/g) || []).length >= 2 || "Use recursion: factorial should call factorial";' },
+    { desc: "countFiles adds up nested folders", fn: 'if (typeof ex.countFiles !== "function") return "No countFiles function found"; const f = { files: 1, folders: [{ files: 3, folders: [{ files: 4, folders: [] }] }, { files: 0, folders: [] }] }; const r = ex.countFiles(f); return r === 8 || "Returned " + r + ", expected 8";' },
+  ] },
+{ id: "js-modules", unit: "ujs", title: "Modules and npm", type: "quiz",
+  explain: "Real projects split code across many files. **Modules** let one file use another:\n\n```js\n// math.js\nexport function add(a, b) { return a + b; }\n\n// app.js\nimport { add } from \"./math.js\";\n```\n\n**npm** installs packages: code other people wrote. They're listed in `package.json` and downloaded into a `node_modules` folder. `npm install` reads `package.json` and downloads everything it lists.",
+  questions: [
+    { q: "How does app.js use a function from utils.js?", options: ["export it in utils.js, then import it in app.js", "Copy and paste it", "Give both files the same name"], answer: 0, why: "export makes something available; import pulls it in." },
+    { q: "What's package.json for?", options: ["It lists your project's packages and scripts", "It stores your passwords", "It's the home page of your site"], answer: 0, why: "It's the project's ID card: name, scripts like npm start, and dependencies." },
+    { q: "You download a project and it says \"module not found\". What do you run first?", options: ["npm install", "git push", "Delete the project"], answer: 0, why: "The packages aren't downloaded yet. npm install fetches them." },
+    { q: "Should node_modules go into Git?", options: ["Yes, always", "No. Add it to .gitignore, since npm install recreates it", "Only the big files"], answer: 1, why: "It can be hundreds of MB, and anyone can rebuild it with npm install." },
+    { q: "What does npm run start:sonnet do in this course?", options: ["Runs the start:sonnet script from package.json", "Installs Claude", "Deletes your progress"], answer: 0, why: "npm run <name> runs that script from the scripts section of package.json." },
+  ] },
+/* ---------- Data structures & algorithms ---------- */
+{ id: "dsa-stack", unit: "udsa", title: "Stacks and queues",
+  explain: "A **stack** is last in, first out, like a pile of plates. With an array: `push` adds to the top, `pop` takes from the top.\n\nA **queue** is first in, first out, like a line at a shop: `push` joins the back, `shift` takes from the front.\n\nStacks power undo buttons and bracket checking. Queues power print jobs and to-do lists.",
+  example: 'const stack = [];\nstack.push("a");\nstack.push("b");\nconsole.log(stack.pop());   // b (last in, first out)\n\nconst queue = [];\nqueue.push("first");\nqueue.push("second");\nconsole.log(queue.shift()); // first (first in, first out)',
+  task: "Write `isBalanced(str)` that returns `true` if every `(`, `[` and `{` is closed by the matching bracket in the right order. Use a stack: push opening brackets, and when you see a closing one, pop and check it matches. Ignore other characters.",
+  starter: "", exports: ["isBalanced"],
+  tests: [
+    { desc: '"()" and "([]{})" are balanced', fn: 'if (typeof ex.isBalanced !== "function") return "No isBalanced function found"; return (ex.isBalanced("()") === true && ex.isBalanced("([]{})") === true);' },
+    { desc: '"(]" and "((" are not', fn: 'return (ex.isBalanced("(]") === false && ex.isBalanced("((") === false);' },
+    { desc: '")(" is not, "a(b)c" is', fn: 'return (ex.isBalanced(")(") === false && ex.isBalanced("a(b)c") === true);' },
+  ] },
+{ id: "dsa-hashmap", unit: "udsa", title: "Hash maps",
+  explain: "A **hash map** stores key → value pairs and finds any key instantly, no matter how many there are. In JS you use an object `{}` or a `Map`:\n\n```js\nconst stock = new Map();\nstock.set(\"apple\", 5);\nstock.get(\"apple\");  // 5\nstock.has(\"pear\");   // false\n```\n\nThey're everywhere in real code: counting things, caching results, looking things up by id.",
+  example: 'const counts = {};\nfor (const fruit of ["apple", "pear", "apple"]) {\n  counts[fruit] = (counts[fruit] || 0) + 1;\n}\nconsole.log(counts); // {"apple":2,"pear":1}',
+  task: "Write `wordCounts(text)` that returns an object counting each word. Make words lowercase and split on spaces. Then write `mostCommon(text)` that returns the word that shows up most.",
+  starter: "", exports: ["wordCounts", "mostCommon"],
+  tests: [
+    { desc: 'wordCounts("the cat the dog")', fn: 'if (typeof ex.wordCounts !== "function") return "No wordCounts function found"; const s = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, o[k]])); const r = ex.wordCounts("the cat the dog"); return s(r) === s({ the: 2, cat: 1, dog: 1 }) || "Returned " + JSON.stringify(r);' },
+    { desc: '"The the" counts as the: 2', fn: 'const r = ex.wordCounts("The the"); return (r && r.the === 2) || "Returned " + JSON.stringify(r);' },
+    { desc: 'mostCommon("a b b c b a") is "b"', fn: 'if (typeof ex.mostCommon !== "function") return "No mostCommon function found"; return ex.mostCommon("a b b c b a") === "b" || "Returned " + JSON.stringify(ex.mostCommon("a b b c b a"));' },
+  ] },
+{ id: "dsa-binary", unit: "udsa", title: "Binary search",
+  explain: "Looking up a word in a dictionary, you don't read every page. You open the middle, see if you went too far, and throw away half. That's **binary search**.\n\nIt only works on **sorted** lists, but it's very fast: a million items takes about 20 steps instead of a million.\n\n- Look at the middle item\n- If it's the target, you're done\n- If the target is bigger, search the right half. If smaller, the left half\n- Repeat until it's found or nothing is left",
+  example: '// Guess a number from 1 to 100 by halving\nlet low = 1, high = 100;\nconst secret = 73;\nlet guesses = 0;\nwhile (low <= high) {\n  const mid = Math.floor((low + high) / 2);\n  guesses++;\n  if (mid === secret) break;\n  if (mid < secret) low = mid + 1;\n  else high = mid - 1;\n}\nconsole.log("found in", guesses, "guesses");',
+  task: "Write `binarySearch(sorted, target)` that returns the index of `target` in a sorted array, or `-1` if it isn't there. Use the halving method, not `indexOf`.",
+  starter: "", exports: ["binarySearch"],
+  tests: [
+    { desc: "Finds 7 in [1,3,5,7,9] at index 3", fn: 'if (typeof ex.binarySearch !== "function") return "No binarySearch function found"; return ex.binarySearch([1, 3, 5, 7, 9], 7) === 3 || "Returned " + ex.binarySearch([1, 3, 5, 7, 9], 7);' },
+    { desc: "Finds the first and last items", fn: 'return (ex.binarySearch([1, 3, 5, 7, 9], 1) === 0 && ex.binarySearch([1, 3, 5, 7, 9], 9) === 4);' },
+    { desc: "Returns -1 when missing, even for []", fn: 'return (ex.binarySearch([1, 3, 5, 7, 9], 4) === -1 && ex.binarySearch([], 1) === -1);' },
+    { desc: "Uses halving, not indexOf", fn: 'return !/indexOf|includes|findIndex/.test(code) || "Do it yourself with low, high and mid";' },
+  ] },
+{ id: "dsa-sort", unit: "udsa", title: "Sorting",
+  explain: "`arr.sort()` puts things in order, but careful: by default it sorts as **text**, so `[10, 9, 1].sort()` gives `[1, 10, 9]`.\n\nGive it a **compare function** to sort properly:\n\n```js\nnums.sort((a, b) => a - b);          // smallest first\nusers.sort((a, b) => b.age - a.age); // oldest first\n```\n\nA negative result puts `a` first, a positive one puts `b` first. Also, `sort` changes the original array, so copy it first with `[...arr]` if you need the original.",
+  example: "const scores = [40, 100, 9];\nconsole.log([...scores].sort());                // [100,40,9] wrong!\nconsole.log([...scores].sort((a, b) => a - b)); // [9,40,100]",
+  task: "Write `byPrice(products)` that returns a **new** array sorted cheapest first, without changing the original. Then write `topScorers(players, n)` that returns the names of the `n` players with the highest `score`.",
+  starter: "", exports: ["byPrice", "topScorers"],
+  tests: [
+    { desc: "byPrice sorts cheapest first", fn: 'if (typeof ex.byPrice !== "function") return "No byPrice function found"; const r = ex.byPrice([{ name: "a", price: 20 }, { name: "b", price: 5 }, { name: "c", price: 100 }]); return JSON.stringify(r.map(p => p.name)) === \'["b","a","c"]\' || "Returned " + JSON.stringify(r);' },
+    { desc: "byPrice doesn't change the original", fn: 'const orig = [{ name: "a", price: 20 }, { name: "b", price: 5 }]; ex.byPrice(orig); return orig[0].name === "a" || "The original array got sorted. Copy it first with [...products]";' },
+    { desc: "topScorers returns the top n names", fn: 'if (typeof ex.topScorers !== "function") return "No topScorers function found"; const r = ex.topScorers([{ name: "Ana", score: 50 }, { name: "Ben", score: 90 }, { name: "Cy", score: 70 }], 2); return JSON.stringify(r) === \'["Ben","Cy"]\' || "Returned " + JSON.stringify(r);' },
+  ] },
+/* ---------- The command line ---------- */
+{ id: "cli-basics", unit: "ucli", type: "terminal", check: "terminal-basics", title: "The terminal",
+  explain: "The **terminal** lets you control your computer by typing commands instead of clicking. Engineers use it every day.\n\n- `pwd` shows which folder you're in\n- `ls` lists what's in the folder\n- `cd folder` moves into a folder. `cd ..` goes up one, `cd ~` goes to your home folder\n- `mkdir name` makes a folder\n- `touch name.txt` makes an empty file\n\nIn VS Code, click the **+** at the top right of the terminal panel to open a **new** terminal, so the course server keeps running in the first one.",
+  steps: [
+    { t: "Go to your home folder.", cmd: "cd ~" },
+    { t: "Make a practice folder and move into it.", cmd: "mkdir ground-up-practice\ncd ground-up-practice" },
+    { t: "Check where you are. It should end in ground-up-practice.", cmd: "pwd" },
+    { t: "Make a notes folder with an empty file inside.", cmd: "mkdir notes\ntouch notes/today.txt" },
+    { t: "Look inside notes.", cmd: "ls notes" },
+  ],
+  checks: ["ground-up-practice folder is in your home folder", "notes folder is inside it", "notes/today.txt exists"] },
+{ id: "cli-files", unit: "ucli", type: "terminal", check: "terminal-files", title: "Working with files",
+  explain: "More everyday commands:\n\n- `echo \"text\" > file.txt` writes text into a file. `>>` adds to the end instead of replacing\n- `cat file.txt` shows what's in a file\n- `cp a b` copies, `mv a b` moves or renames\n- `rm file` deletes a file. There's no trash can, so be careful\n\nTips: press **Tab** to finish file names for you, and the **up arrow** to bring back your last command.",
+  steps: [
+    { t: "Go to your practice folder.", cmd: "cd ~/ground-up-practice" },
+    { t: "Write hello into a file, then read it back.", cmd: 'echo "hello" > hello.txt\ncat hello.txt' },
+    { t: "Copy it, then move the copy into notes.", cmd: "cp hello.txt copy.txt\nmv copy.txt notes/" },
+    { t: "Make a throwaway file, then delete it.", cmd: "touch trash.txt\nrm trash.txt" },
+    { t: "See what's left.", cmd: "ls\nls notes" },
+  ],
+  checks: ["hello.txt contains hello", "notes/copy.txt exists", "copy.txt was moved out of the main folder", "trash.txt was deleted"] },
+/* ---------- Git ---------- */
+{ id: "git-repo", unit: "ugit", type: "terminal", check: "git-first-repo", title: "Your first repo",
+  explain: "**Git** saves snapshots of your project called **commits**. You can always go back to any of them.\n\nThe flow is always the same:\n\n1. Change some files\n2. `git add` picks which changes go into the next snapshot. This is called **staging**\n3. `git commit -m \"message\"` saves the snapshot\n\n`git status` tells you what changed and what's staged. Run it all the time.",
+  steps: [
+    { t: "Tell Git who you are. You only do this once per computer. Use your name and your GitHub email.", cmd: 'git config --global user.name "Your Name"\ngit config --global user.email "you@example.com"' },
+    { t: "Make a project folder and turn it into a Git repo.", cmd: "cd ~/ground-up-practice\nmkdir my-first-repo\ncd my-first-repo\ngit init" },
+    { t: "Make a file and check the status. README.md shows up as untracked: Git sees it but isn't saving it yet.", cmd: 'echo "# My first repo" > README.md\ngit status' },
+    { t: "Stage it and commit it.", cmd: 'git add README.md\ngit commit -m "Add README"' },
+    { t: "Check the status again. It should say there's nothing to commit.", cmd: "git status" },
+  ],
+  checks: ["Git knows your name", "my-first-repo is a Git repo", "README.md is committed", "At least 1 commit", "Nothing left uncommitted"] },
+{ id: "git-history", unit: "ugit", type: "terminal", check: "git-history", title: "History and undo",
+  explain: "Every commit is saved in the **history**.\n\n- `git log --oneline` lists your commits, newest first\n- `git diff` shows changes you haven't staged yet\n- `git restore file` throws away changes you haven't committed\n\nWrite commit messages that say what the change does: \"Add contact section\", not \"stuff\". Future you will thank you.",
+  steps: [
+    { t: "Go to your repo.", cmd: "cd ~/ground-up-practice/my-first-repo" },
+    { t: "Add a line to README.md and look at the change.", cmd: 'echo "I am learning Git." >> README.md\ngit diff' },
+    { t: "Commit it.", cmd: 'git add README.md\ngit commit -m "Add intro line"' },
+    { t: "Make a change you regret, then undo it with restore.", cmd: 'echo "oops" >> README.md\ngit restore README.md\ngit status' },
+    { t: "Add one more line and commit it.", cmd: 'echo "Goal: become a software engineer." >> README.md\ngit add README.md\ngit commit -m "Add goal"' },
+    { t: "Look at your history.", cmd: "git log --oneline" },
+  ],
+  checks: ["At least 3 commits", "README.md changed in 2 or more commits", "Nothing left uncommitted"] },
+{ id: "git-branches", unit: "ugit", type: "terminal", check: "git-branches", title: "Branches",
+  explain: "A **branch** is a separate line of work. You build a feature on a branch, then **merge** it into `main` when it's ready. That way `main` always works.\n\n- `git switch -c name` makes a new branch and moves onto it\n- `git switch main` goes back to main\n- `git merge name` brings that branch's commits into the branch you're on\n- `git branch` lists branches. The `*` marks where you are",
+  steps: [
+    { t: "Go to your repo and make sure the main branch is called main. Older Git calls it master.", cmd: "cd ~/ground-up-practice/my-first-repo\ngit branch -M main" },
+    { t: "Make a branch for a new page.", cmd: "git switch -c add-about" },
+    { t: "Add the page and commit it on the branch.", cmd: 'echo "# About me" > about.md\ngit add about.md\ngit commit -m "Add about page"' },
+    { t: "Go back to main. about.md disappears, because it only exists on the branch so far.", cmd: "git switch main\nls" },
+    { t: "Merge the branch into main. about.md is back.", cmd: "git merge add-about\nls" },
+  ],
+  checks: ["You have a main branch", "The add-about branch exists", "about.md is on main", "Nothing left uncommitted"] },
+{ id: "git-conflicts", unit: "ugit", type: "terminal", check: "git-conflicts", title: "Merge conflicts",
+  explain: "A **merge conflict** happens when two branches change the same lines. Git can't guess which version you want, so it asks you. The file gets markers like this:\n\n```\n<<<<<<< HEAD\nthe version on main\n=======\nthe version on the other branch\n>>>>>>> new-title\n```\n\nTo fix it, edit the file to what you actually want, delete the three marker lines, then `git add` and `git commit`. Conflicts are normal on teams. Don't panic.",
+  steps: [
+    { t: "Make a branch that adds a title.", cmd: 'cd ~/ground-up-practice/my-first-repo\ngit switch -c new-title\necho "# Projects by me" > title.txt\ngit add title.txt\ngit commit -m "Add title on branch"' },
+    { t: "Go back to main and add a different title to the same file.", cmd: 'git switch main\necho "# My cool projects" > title.txt\ngit add title.txt\ngit commit -m "Add title on main"' },
+    { t: "Merge. Git will say CONFLICT. That's the point.", cmd: "git merge new-title" },
+    { t: "Look at the file. Then open title.txt in VS Code (File → Open), keep one title, and delete the <<<<<<<, ======= and >>>>>>> lines. Save it.", cmd: "cat title.txt" },
+    { t: "Tell Git it's fixed and finish the merge.", cmd: 'git add title.txt\ngit commit -m "Merge new-title"' },
+  ],
+  checks: ["A merge commit exists", "The merge is finished", "No conflict markers are left", "Nothing left uncommitted"] },
+/* ---------- GitHub ---------- */
+{ id: "gh-push", unit: "ugh", type: "terminal", check: "github-push", title: "Put it on GitHub",
+  explain: "Your repo lives on your computer. **GitHub** keeps a copy online, called a **remote**, so you can back it up, share it and work with other people.\n\n- `git remote add origin URL` connects your repo to GitHub. `origin` is just the usual nickname\n- `git push` uploads your commits\n- `git pull` downloads new ones\n\nYou've already been doing this: `git pull` is how you get course updates.",
+  steps: [
+    { t: "Go to github.com/new and create a repo called my-first-repo. Make it private and don't add a README." },
+    { t: "Connect your repo to it. Replace YOUR-USERNAME with your GitHub username (the URL is also shown on the GitHub page).", cmd: "cd ~/ground-up-practice/my-first-repo\ngit remote add origin https://github.com/YOUR-USERNAME/my-first-repo.git" },
+    { t: "Upload main. -u remembers where main goes, so next time just git push.", cmd: "git push -u origin main" },
+    { t: "Refresh the GitHub page. Your files and commits are there." },
+  ],
+  checks: ["Connected to a GitHub remote", "main is on GitHub", "GitHub's main matches yours"] },
+{ id: "gh-pr", unit: "ugh", type: "terminal", check: "github-pr", title: "Pull requests",
+  explain: "On a team you don't push straight to `main`. You push a branch and open a **pull request** (PR), which says: \"here's my change, please review it\". Teammates comment, you fix things, then someone clicks **Merge**.\n\nAfter a merge on GitHub, your computer doesn't know about it yet. Switch to main and `git pull` to get it.",
+  steps: [
+    { t: "Make a branch with a new file, and push the branch to GitHub.", cmd: 'cd ~/ground-up-practice/my-first-repo\ngit switch -c add-contact\necho "Email me: you@example.com" > contact.md\ngit add contact.md\ngit commit -m "Add contact page"\ngit push -u origin add-contact' },
+    { t: "On your GitHub repo page, click Compare & pull request. Write one or two lines about what you changed, then click Create pull request." },
+    { t: "Open the Files changed tab and read it like a reviewer would. Then go back and click Merge pull request, then Confirm merge." },
+    { t: "Back in the terminal, get the merged change onto your main.", cmd: "git switch main\ngit pull" },
+  ],
+  checks: ["contact.md is on your main", "A merged pull request is on main", "Your main matches GitHub's"] },
+{ id: "gh-ignore", unit: "ugh", type: "terminal", check: "github-gitignore", title: ".gitignore and secrets",
+  explain: "Some files should never go on GitHub: `node_modules` (huge, and easy to re-download) and `.env` files with passwords and API keys. Bots scan GitHub for leaked keys within minutes.\n\nA **.gitignore** file lists what Git should ignore. Once a file is ignored, `git status` stops showing it, and `git add` skips it.",
+  steps: [
+    { t: "Make a fake secrets file. Git sees it.", cmd: 'cd ~/ground-up-practice/my-first-repo\necho "API_KEY=pretend-secret" > secret.env\ngit status' },
+    { t: "Make a .gitignore. Now Git ignores the secrets file.", cmd: 'printf "node_modules/\\n.env\\n*.env\\n" > .gitignore\ngit status' },
+    { t: "Commit the .gitignore and push it.", cmd: 'git add .gitignore\ngit commit -m "Add .gitignore"\ngit push' },
+  ],
+  checks: [".gitignore has node_modules/ and .env", ".gitignore is committed on main", "secret.env is not tracked", "main is pushed to GitHub"] },
+/* ---------- Building for the web ---------- */
+{ id: "web-html", unit: "uweb", type: "web", title: "HTML: what's on the page",
+  explain: "**HTML** describes what's on a page using **tags**. Most come in pairs: `<p>` opens, `</p>` closes.\n\n- `<h1>` is a big heading, `<p>` is a paragraph\n- `<ul>` is a list, with `<li>` items inside\n- `<a href=\"https://...\">` is a link\n- `<img src=\"...\" alt=\"...\">` is an image (no closing tag)\n\nTags inside tags make a tree. The browser draws that tree.",
+  example: "<h1>My Playlist</h1>\n<p>Songs on repeat:</p>\n<ul>\n  <li>Song one</li>\n  <li>Song two</li>\n</ul>\n<a href=\"https://open.spotify.com\">Listen</a>",
+  task: "Build a profile page: an `<h1>` with your name, a `<p>` about you, a `<ul>` with 3 hobbies, and an `<a>` link to `https://github.com`.",
+  starter: "<!-- write your HTML here -->\n",
+  tests: [
+    { desc: "An h1 with your name", fn: 'const h = doc.querySelector("h1"); return (h && h.textContent.trim().length > 0) || "Add an <h1>";' },
+    { desc: "A paragraph", fn: 'const p = doc.querySelector("p"); return (p && p.textContent.trim().length > 0) || "Add a <p>";' },
+    { desc: "A list with 3 items", fn: 'const n = doc.querySelectorAll("ul li").length; return n === 3 || "Your <ul> has " + n + " <li> items";' },
+    { desc: "A link to github.com", fn: 'return !!doc.querySelector("a[href*=\'github.com\']") || "Add <a href=\\"https://github.com\\">";' },
+  ] },
+{ id: "web-css", unit: "uweb", type: "web", title: "CSS: how it looks",
+  explain: "**CSS** controls how things look. A rule picks elements, then sets properties:\n\n```css\nh1 { color: tomato; font-size: 40px; }\n.card { padding: 16px; border: 1px solid gray; }\n```\n\n- `h1` targets every h1\n- `.card` targets anything with `class=\"card\"`\n- `#logo` targets the one element with `id=\"logo\"`\n\nPut your CSS inside a `<style>` tag.",
+  example: "<style>\n  .card { padding: 16px; border: 2px solid hotpink; border-radius: 12px; }\n  h2 { color: hotpink; }\n</style>\n<div class=\"card\">\n  <h2>Hello</h2>\n  <p>I am a card.</p>\n</div>",
+  task: "Make a `<div class=\"card\">` with a heading and a paragraph inside. In a `<style>` tag, give `.card` some `padding` and a `border`, and give the heading a `color` that isn't black.",
+  starter: "<style>\n  /* your CSS here */\n</style>\n\n<!-- your HTML here -->\n",
+  tests: [
+    { desc: "A .card with a heading and a paragraph inside", fn: 'const c = doc.querySelector(".card"); return (c && c.querySelector("h1,h2,h3") && c.querySelector("p")) ? true : "Put an h2 and a p inside <div class=\\"card\\">";' },
+    { desc: ".card has padding", fn: 'const s = win.getComputedStyle(doc.querySelector(".card")); return parseFloat(s.paddingTop) > 0 || "Add padding to .card";' },
+    { desc: ".card has a border", fn: 'const s = win.getComputedStyle(doc.querySelector(".card")); return (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== "none") || "Add a border to .card, like border: 1px solid gray";' },
+    { desc: "The heading isn't black", fn: 'const h = doc.querySelector(".card h1, .card h2, .card h3"); const c = win.getComputedStyle(h).color; return c !== "rgb(0, 0, 0)" || "Give the heading a color";' },
+  ] },
+{ id: "web-dom", unit: "uweb", type: "web", title: "Making pages interactive",
+  explain: "JavaScript can change a page while it's open. The page's tree of elements is called the **DOM**.\n\n- `document.querySelector(\"#count\")` grabs an element\n- `el.textContent = \"hi\"` changes its text\n- `button.addEventListener(\"click\", () => { ... })` runs code when it's clicked\n\nThis is how every button on every website works. JavaScript goes inside a `<script>` tag.",
+  example: "<button id=\"like\">Like</button>\n<p id=\"msg\"></p>\n<script>\n  const btn = document.querySelector(\"#like\");\n  btn.addEventListener(\"click\", () => {\n    document.querySelector(\"#msg\").textContent = \"Thanks!\";\n  });\n<\/script>",
+  task: "Make a counter. When `<button id=\"add\">` is clicked, add 1 to the number shown in `<span id=\"count\">`.",
+  starter: "<span id=\"count\">0</span>\n<button id=\"add\">+1</button>\n\n<script>\n  // your code here\n<\/script>\n",
+  tests: [
+    { desc: "The count starts at 0", fn: 'const c = doc.querySelector("#count"); return (c && c.textContent.trim() === "0") || "Keep <span id=\\"count\\">0</span>";' },
+    { desc: "Two clicks show 2", fn: 'const b = doc.querySelector("#add"); if (!b) return "No #add button"; b.click(); b.click(); const t = doc.querySelector("#count").textContent.trim(); return t === "2" || "After 2 clicks it shows " + t;' },
+  ] },
+{ id: "web-forms", unit: "uweb", type: "web", title: "Forms and input",
+  explain: "Inputs let people type. Read what they typed with `.value`:\n\n```js\nconst name = document.querySelector(\"#name\").value;\n```\n\nPut that inside a click listener and your page can respond to what people type. Check for empty input first: real users click buttons without typing anything.",
+  example: "<input id=\"city\" placeholder=\"Your city\">\n<button id=\"go\">Go</button>\n<p id=\"out\"></p>\n<script>\n  document.querySelector(\"#go\").addEventListener(\"click\", () => {\n    const city = document.querySelector(\"#city\").value;\n    document.querySelector(\"#out\").textContent = `Weather for ${city}: sunny`;\n  });\n<\/script>",
+  task: "Make an `<input id=\"name\">`, a `<button id=\"hi\">`, and a `<p id=\"out\">`. When the button is clicked, show `Hi, NAME!` in the paragraph. If the input is empty, show `Type your name first`.",
+  starter: "<!-- your HTML here -->\n\n<script>\n  // your code here\n<\/script>\n",
+  tests: [
+    { desc: "Typing Ana and clicking shows Hi, Ana!", fn: 'const i = doc.querySelector("#name"), b = doc.querySelector("#hi"), o = doc.querySelector("#out"); if (!i || !b || !o) return "You need #name, #hi and #out"; i.value = "Ana"; b.click(); return o.textContent.trim() === "Hi, Ana!" || "It showed: " + o.textContent;' },
+    { desc: "Empty input shows Type your name first", fn: 'const i = doc.querySelector("#name"), b = doc.querySelector("#hi"), o = doc.querySelector("#out"); i.value = ""; b.click(); return o.textContent.trim() === "Type your name first" || "It showed: " + o.textContent;' },
+  ] },
+{ id: "web-fetch", unit: "uweb", type: "web", wait: 1500, title: "Getting data from an API",
+  explain: "`fetch` asks a server for data. It takes time, so you `await` it, then turn the reply into JavaScript with `.json()`:\n\n```js\nconst res = await fetch(\"/api/demo/users\");\nconst users = await res.json();\n```\n\nTo add things to the page, create elements:\n\n```js\nconst li = document.createElement(\"li\");\nli.textContent = \"Ana\";\nlist.appendChild(li);\n```\n\nThe course server has a small demo API at `/api/demo/users`.",
+  example: "<p id=\"out\">Loading...</p>\n<script>\n  async function load() {\n    const res = await fetch(\"/api/demo/users\");\n    const users = await res.json();\n    document.querySelector(\"#out\").textContent = `Got ${users.length} users`;\n  }\n  load();\n<\/script>",
+  task: "Fetch `/api/demo/users` and show each user's `name` as an `<li>` inside `<ul id=\"users\">`.",
+  starter: "<ul id=\"users\"></ul>\n\n<script>\n  // fetch the users, then add an <li> for each name\n<\/script>\n",
+  tests: [
+    { desc: "Shows 3 users", fn: 'const n = doc.querySelectorAll("#users li").length; return n === 3 || "#users has " + n + " items";' },
+    { desc: "Names are Ana, Ben, Cy", fn: 'const t = [...doc.querySelectorAll("#users li")].map(li => li.textContent.trim()).join(","); return t === "Ana,Ben,Cy" || "Shows: " + t;' },
+  ] },
+/* ---------- Backend & databases ---------- */
+{ id: "be-server", unit: "ube", title: "How a server works",
+  explain: "A **server** waits for **requests** and sends back **responses**. A request has a **method** (`GET` to read, `POST` to create) and a **path** like `/notes`. A response has a **status code** and a **body**.\n\nReal servers like Express or Next.js boil down to a function like this:\n\n```js\nfunction handle(req) {\n  if (req.path === \"/hello\") return { status: 200, body: \"hi\" };\n  return { status: 404, body: \"Not found\" };\n}\n```",
+  example: 'function handle(req) {\n  if (req.method === "GET" && req.path === "/time") {\n    return { status: 200, body: "It is noon" };\n  }\n  return { status: 404, body: "Not found" };\n}\nconsole.log(handle({ method: "GET", path: "/time" }));\nconsole.log(handle({ method: "GET", path: "/nope" }));',
+  task: "Write `handle(req)` for a tiny notes API. `GET /notes` returns status `200` with the `notes` array as the body. `POST /notes` adds `req.body` to `notes` and returns status `201` with the new note as the body. Anything else returns `404`.",
+  starter: 'const notes = ["buy milk"];\n\nfunction handle(req) {\n  // your code here\n}\n', exports: ["handle"],
+  tests: [
+    { desc: "GET /notes returns 200 and the notes", fn: 'if (typeof ex.handle !== "function") return "No handle function found"; const r = ex.handle({ method: "GET", path: "/notes" }) || {}; return (r.status === 200 && Array.isArray(r.body) && r.body.includes("buy milk")) || "Returned " + JSON.stringify(r);' },
+    { desc: "POST /notes adds a note and returns 201", fn: 'const r = ex.handle({ method: "POST", path: "/notes", body: "call mom" }) || {}; if (r.status !== 201 || r.body !== "call mom") return "Returned " + JSON.stringify(r); const g = ex.handle({ method: "GET", path: "/notes" }); return g.body.includes("call mom") || "GET doesn\'t show the new note";' },
+    { desc: "Other requests return 404", fn: 'const a = ex.handle({ method: "DELETE", path: "/notes" }) || {}, b = ex.handle({ method: "GET", path: "/other" }) || {}; return (a.status === 404 && b.status === 404) || "Returned " + JSON.stringify([a, b]);' },
+  ] },
+{ id: "be-rest", unit: "ube", type: "quiz", title: "Designing an API",
+  explain: "Most APIs follow **REST** rules, so they're easy to guess:\n\n- URLs name **things** (nouns): `/users`, `/users/7`, `/users/7/orders`\n- Methods say the **action**: `GET` read, `POST` create, `PATCH` update, `DELETE` remove\n- Status codes say what happened: `200` OK, `201` created, `400` bad input, `401` not logged in, `403` not allowed, `404` not found, `500` the server broke",
+  questions: [
+    { q: "How would you get user 7?", options: ["GET /users/7", "POST /getUser?id=7", "GET /getUserNumber7"], answer: 0, why: "The URL names the thing, the method says the action." },
+    { q: "How would you create a new post?", options: ["POST /posts", "GET /posts/new", "DELETE /posts"], answer: 0, why: "POST to the collection creates a new item in it." },
+    { q: "Which status code means \"created\"?", options: ["200", "201", "404"], answer: 1, why: "201 Created is the usual reply to a successful POST." },
+    { q: "Someone who isn't logged in tries to see their orders. Which status?", options: ["401", "500", "301"], answer: 0, why: "401 means \"who are you?\". 403 means \"I know who you are, but no\"." },
+    { q: "How would you change just a user's email?", options: ["PATCH /users/7", "DELETE /users/7", "GET /users/7/email=new"], answer: 0, why: "PATCH updates part of something. GET should never change data." },
+  ] },
+{ id: "be-sql", unit: "ube", type: "sql", title: "SQL: asking questions",
+  explain: "**SQL** is the language for databases. Data lives in **tables** made of rows and columns, like a strict spreadsheet.\n\n```sql\nSELECT name, price FROM products WHERE price < 20 ORDER BY price;\n```\n\n- `SELECT` picks columns (`*` means all of them)\n- `FROM` picks the table\n- `WHERE` keeps only matching rows. Text goes in single quotes: `'snacks'`\n- `ORDER BY` sorts. Add `DESC` for biggest first\n\nThis runs a real database (SQLite) right in your browser.",
+  tables: "products (id, name, price, category)",
+  seed: "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL, category TEXT);\nINSERT INTO products (name, price, category) VALUES ('Chips', 3.5, 'snacks'), ('Hoodie', 45, 'clothes'), ('Pocky', 2, 'snacks'), ('Cap', 20, 'clothes'), ('Mango juice', 4, 'drinks'), ('Trail mix', 6, 'snacks');",
+  example: "SELECT * FROM products;",
+  task: "Get the `name` and `price` of every product in the `snacks` category, cheapest first.",
+  starter: "-- your SQL here\n",
+  tests: [
+    { desc: "Returns just name and price", fn: 'if (!res) return "Your query didn\'t return any rows"; return JSON.stringify(res.columns) === \'["name","price"]\' || "Columns: " + res.columns.join(", ");' },
+    { desc: "Only snacks, cheapest first", fn: 'return JSON.stringify(res.values) === \'[["Pocky",2],["Chips",3.5],["Trail mix",6]]\' || "Got: " + JSON.stringify(res.values);' },
+  ] },
+{ id: "be-sql2", unit: "ube", type: "sql", title: "SQL: joins and changes",
+  explain: "Real databases split data into several tables and link them with **ids**. A **JOIN** puts them back together:\n\n```sql\nSELECT users.name, orders.total\nFROM orders\nJOIN users ON orders.user_id = users.id;\n```\n\nYou can change data too:\n\n- `INSERT INTO users (name) VALUES ('Dee');`\n- `UPDATE users SET name = 'Ana B' WHERE id = 1;`\n- `DELETE FROM orders WHERE id = 3;`\n\nAlways use `WHERE` with UPDATE and DELETE, or it changes every row.",
+  tables: "users (id, name)\norders (id, user_id, total)",
+  seed: "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total REAL);\nINSERT INTO users (id, name) VALUES (1, 'Ana'), (2, 'Ben'), (3, 'Cy');\nINSERT INTO orders (user_id, total) VALUES (1, 30), (2, 12), (1, 8), (3, 50);",
+  example: "SELECT * FROM orders;",
+  task: "First, add a user named `Dee` with `INSERT`. Then, in the same box, write a query that shows each order's `total` next to the user's `name`, only for orders over 10, biggest first. End each statement with `;`.",
+  starter: "-- 1. add Dee\n\n-- 2. your JOIN query\n",
+  tests: [
+    { desc: "Dee was added to users", fn: 'const r = db.exec("SELECT COUNT(*) FROM users WHERE name = \'Dee\'"); return (r[0] && r[0].values[0][0] === 1) || "No user named Dee";' },
+    { desc: "Shows name and total, over 10, biggest first", fn: 'if (!res) return "Your last statement should be the SELECT"; const ni = res.columns.indexOf("name"), ti = res.columns.indexOf("total"); if (ni < 0 || ti < 0) return "Columns: " + res.columns.join(", "); const got = JSON.stringify(res.values.map(r => [r[ni], r[ti]])); return got === \'[["Cy",50],["Ana",30],["Ben",12]]\' || "Got: " + got;' },
+  ] },
+/* ---------- Professional practice ---------- */
+{ id: "pro-codebase", unit: "u7", type: "quiz", title: "Reading a codebase",
+  explain: "At a job you'll spend more time reading code than writing it. A good way in:\n\n- Read the **README** and get the project running first\n- Check `package.json` scripts to see how it starts\n- Pick **one** feature and follow it from the button to the database\n- Search the code for text you can see on screen\n- Use `git log` and `git blame` to see why a line exists",
+  questions: [
+    { q: "It's your first day on a big project. Where do you start?", options: ["The README, and getting it running", "Rewriting the main file", "Reading every file top to bottom"], answer: 0, why: "Running it first gives you something real to poke at." },
+    { q: "How do you find where the \"Add to cart\" button is handled?", options: ["Search the code for \"Add to cart\"", "Guess file names", "Ask AI to rewrite the app"], answer: 0, why: "Text you can see on screen is the fastest way into unfamiliar code." },
+    { q: "There's a strange line and you wonder why it's there. Best tool?", options: ["git blame, to find the commit and PR that added it", "Delete it and see what happens", "Ignore it"], answer: 0, why: "The commit message and PR usually explain the reason." },
+    { q: "You need to change code you don't fully understand. Safest first step?", options: ["Run it and add a test or console.log to see what it does", "Change it and push straight to main", "Copy it into a new file"], answer: 0, why: "Understand the current behavior before you change it." },
+  ] },
+{ id: "pro-review", unit: "u7", type: "quiz", title: "Code review",
+  explain: "Before code is merged, a teammate **reviews** it. Reviewers check:\n\n- Does it do what it says? What about edge cases?\n- Is it easy to read? Good names?\n- Are there tests?\n- Anything risky, like secrets or security holes?\n\nGood review comments are specific and kind. Small PRs get better reviews than huge ones.",
+  questions: [
+    { q: "Which review comment is most helpful?", options: ["What if items is empty? average() returns NaN here", "This is bad", "I would have done it differently"], answer: 0, why: "Specific, points at a real problem, and easy to act on." },
+    { q: "Your PR changes 2,000 lines across 40 files. What's the problem?", options: ["It's too big to review well. Split it into smaller PRs", "Nothing, bigger is better", "Reviewers prefer big PRs"], answer: 0, why: "Big PRs get skimmed, so bugs slip through." },
+    { q: "A reviewer asks for a change you disagree with. You…", options: ["Explain your reasoning politely and discuss it", "Ignore the comment", "Merge anyway"], answer: 0, why: "Reviews are a conversation. Either of you might be right." },
+    { q: "Best name for a list of unpaid invoices?", options: ["unpaidInvoices", "list2", "data"], answer: 0, why: "Names should say what's inside." },
+  ] },
+{ id: "pro-commits", unit: "u7", type: "quiz", title: "Good commits and PRs",
+  explain: "Your history is documentation for your team.\n\n- One commit = one logical change\n- Commit messages say what changed: \"Fix crash when cart is empty\"\n- A PR description says **what** changed, **why**, and **how you tested it**\n- Before opening a PR: run the tests and read your own diff",
+  questions: [
+    { q: "Which commit message is best?", options: ["Fix crash when cart is empty", "stuff", "asdf"], answer: 0, why: "Anyone reading the history knows exactly what this did." },
+    { q: "What should a PR description include?", options: ["What changed, why, and how you tested it", "Just the word \"done\"", "Nothing, the code speaks for itself"], answer: 0, why: "It saves your reviewer time and gets your PR merged faster." },
+    { q: "Before opening a PR you should…", options: ["Run the tests and read your own diff", "Push straight to main", "Delete the tests"], answer: 0, why: "You'll catch your own mistakes before anyone else has to." },
+    { q: "What's a good size for a commit?", options: ["One logical change", "A whole week of work", "One character"], answer: 0, why: "Small, focused commits are easy to review and easy to undo." },
+  ] },
+);
+/* Order lessons by unit so "next lesson" follows the syllabus. */
+LESSONS.sort((a, b) => UNITS.findIndex(u => u.id === a.unit) - UNITS.findIndex(u => u.id === b.unit));
+(function moveAfter(pairs) {
+  for (const [id, after] of pairs) {
+    const i = LESSONS.findIndex(l => l.id === id);
+    const [l] = LESSONS.splice(i, 1);
+    LESSONS.splice(LESSONS.findIndex(x => x.id === after) + 1, 0, l);
+  }
+})([["async", "js-recursion"], ["tools", "gh-ignore"]]);
+
 /* ---------------------------------------------------------------
    Warm-up exercises: 2 easy steps before each lesson's main challenge.
    They only use ideas from that lesson and the ones before it.
@@ -838,6 +1172,74 @@ const WARMUPS = {
         { desc: "isPositive(-2) is false", fn: 'return ex.isPositive(-2) === false;' }] },
   ],
 };
+Object.assign(WARMUPS, {
+  "js-errors": [
+    { task: "Use `try` / `catch`. Inside `try`, run `JSON.parse(\"oops\")`, which breaks. In `catch`, print `couldn't read it`.", starter: "",
+      tests: [
+        { desc: "Uses try and catch", fn: 'return (code.includes("try") && code.includes("catch")) || "Use try { ... } catch (err) { ... }";' },
+        { desc: "Prints couldn't read it", fn: 'return logs.includes("couldn\'t read it") || "You printed: " + (logs.join(", ") || "nothing");' }] },
+    { task: "Write `checkPositive(n)` that **throws** an error if `n` is below 0. Otherwise it returns `n`.", starter: "", exports: ["checkPositive"],
+      tests: [
+        { desc: "checkPositive(5) returns 5", fn: 'if (typeof ex.checkPositive !== "function") return "No checkPositive function found"; return ex.checkPositive(5) === 5;' },
+        { desc: "checkPositive(-1) throws", fn: 'try { ex.checkPositive(-1); return "It didn\'t throw"; } catch (e) { return true; }' }] },
+  ],
+  "js-classes": [
+    { task: 'Make a class `Cat` whose constructor saves a `name`. Then make `new Cat("Mochi")` and print its name.', starter: "", exports: ["Cat"],
+      tests: [
+        { desc: "Cat saves the name", fn: 'if (typeof ex.Cat !== "function") return "No Cat class found"; return new ex.Cat("Tom").name === "Tom" || "Use this.name = name in the constructor";' },
+        { desc: "Prints Mochi", fn: 'return logs.includes("Mochi");' }] },
+    { task: "Make a class `Light` with an `on` property that starts as `false`, and a `toggle()` method that flips it.", starter: "", exports: ["Light"],
+      tests: [
+        { desc: "A new Light is off", fn: 'if (typeof ex.Light !== "function") return "No Light class found"; return new ex.Light().on === false;' },
+        { desc: "toggle() flips it on, then off", fn: 'const l = new ex.Light(); l.toggle(); const a = l.on; l.toggle(); return (a === true && l.on === false) || "Use this.on = !this.on";' }] },
+  ],
+  "js-recursion": [
+    { task: "Write `countdown(n)` that prints `n`, then calls itself with `n - 1`, and stops when `n` is 0.", starter: "", exports: ["countdown"],
+      tests: [
+        { desc: "countdown(3) prints 3, 2, 1", fn: 'if (typeof ex.countdown !== "function") return "No countdown function found"; const n = logs.length; ex.countdown(3); return logs.slice(n).join(",") === "3,2,1" || "Printed: " + logs.slice(n).join(", ");' },
+        { desc: "countdown calls itself", fn: 'return (code.match(/countdown\\s*\\(/g) || []).length >= 2 || "countdown should call countdown";' }] },
+    { task: "Write `sumTo(n)` with recursion. `sumTo(1)` is 1 (the base case), and `sumTo(3)` is 3 + 2 + 1 = 6.", starter: "", exports: ["sumTo"],
+      tests: [
+        { desc: "sumTo(1) is 1 and sumTo(3) is 6", fn: 'if (typeof ex.sumTo !== "function") return "No sumTo function found"; return (ex.sumTo(1) === 1 && ex.sumTo(3) === 6) || "sumTo(3) returned " + ex.sumTo(3);' },
+        { desc: "sumTo calls itself", fn: 'return (code.match(/sumTo\\s*\\(/g) || []).length >= 2;' }] },
+  ],
+  "dsa-stack": [
+    { task: "Make an empty array `stack`. Push `1`, `2` and `3`. Then `pop` once and print what you got.", starter: "",
+      tests: [{ desc: "Prints 3", fn: 'if (!code.includes(".pop(")) return "Use .pop()"; return logs.includes("3") || "You printed: " + logs.join(", ");' }] },
+    { task: 'A queue: `line` has `"Ana"` then `"Ben"`. Use `shift` to serve the first person, and print who it was.', starter: 'const line = ["Ana", "Ben"];\n',
+      tests: [{ desc: "Prints Ana", fn: 'if (!code.includes(".shift(")) return "Use .shift()"; return logs.includes("Ana") || "You printed: " + logs.join(", ");' }] },
+  ],
+  "dsa-hashmap": [
+    { task: "Make an object `ages` with `Ana: 20` and `Ben: 25`. Add `Cy: 30`, then print `ages.Cy`.", starter: "", exports: ["ages"],
+      tests: [
+        { desc: "ages has Ana, Ben and Cy", fn: 'return (ex.ages && ex.ages.Ana === 20 && ex.ages.Ben === 25 && ex.ages.Cy === 30) || "ages is " + JSON.stringify(ex.ages);' },
+        { desc: "Prints 30", fn: 'return logs.includes("30");' }] },
+    { task: 'Write `countLetters(word)` that returns an object counting each letter. `countLetters("aab")` gives `{ a: 2, b: 1 }`.', starter: "", exports: ["countLetters"],
+      tests: [{ desc: 'countLetters("aab")', fn: 'if (typeof ex.countLetters !== "function") return "No countLetters function found"; const r = ex.countLetters("aab"); return (r && r.a === 2 && r.b === 1 && Object.keys(r).length === 2) || "Returned " + JSON.stringify(r);' }] },
+  ],
+  "dsa-binary": [
+    { task: "Write `middleIndex(arr)` that returns the index of the middle item: `Math.floor((arr.length - 1) / 2)`.", starter: "", exports: ["middleIndex"],
+      tests: [{ desc: "middleIndex([1,2,3]) is 1, middleIndex([1,2,3,4]) is 1", fn: 'if (typeof ex.middleIndex !== "function") return "No middleIndex function found"; return (ex.middleIndex([1, 2, 3]) === 1 && ex.middleIndex([1, 2, 3, 4]) === 1);' }] },
+    { task: "The slow way first: write `linearSearch(arr, target)` that loops through every item and returns the index of `target`, or `-1`.", starter: "", exports: ["linearSearch"],
+      tests: [{ desc: "Finds 5 at index 2, returns -1 for 9", fn: 'if (typeof ex.linearSearch !== "function") return "No linearSearch function found"; return (ex.linearSearch([1, 3, 5], 5) === 2 && ex.linearSearch([1, 3, 5], 9) === -1);' }] },
+  ],
+  "dsa-sort": [
+    { task: "Sort `nums` smallest first using a compare function, and print it.", starter: "const nums = [10, 9, 1];\n",
+      tests: [{ desc: "Prints [1,9,10]", fn: 'return logs.includes("[1,9,10]") || "You printed: " + logs.join(", ") + ". Try nums.sort((a, b) => a - b)";' }] },
+    { task: "Write `oldestFirst(people)` that returns a **copy** sorted by `age`, oldest first.", starter: "", exports: ["oldestFirst"],
+      tests: [{ desc: "Sorts oldest first", fn: 'if (typeof ex.oldestFirst !== "function") return "No oldestFirst function found"; const r = ex.oldestFirst([{ age: 20 }, { age: 40 }, { age: 30 }]); return JSON.stringify(r.map(p => p.age)) === "[40,30,20]" || "Returned " + JSON.stringify(r);' }] },
+  ],
+  "be-server": [
+    { task: 'Write `handle(req)` that returns `{ status: 200, body: "pong" }` when `req.path` is `"/ping"`, and `{ status: 404, body: "Not found" }` for anything else.', starter: "", exports: ["handle"],
+      tests: [
+        { desc: "/ping returns 200 pong", fn: 'if (typeof ex.handle !== "function") return "No handle function found"; const r = ex.handle({ method: "GET", path: "/ping" }) || {}; return (r.status === 200 && r.body === "pong") || "Returned " + JSON.stringify(r);' },
+        { desc: "Anything else returns 404", fn: 'const r = ex.handle({ method: "GET", path: "/x" }) || {}; return r.status === 404 || "Returned " + JSON.stringify(r);' }] },
+    { task: 'Write `handle(req)` so `GET /hello` returns status `200` with body `"hi"`, but any other method on `/hello` returns status `405` (method not allowed).', starter: "", exports: ["handle"],
+      tests: [
+        { desc: "GET /hello returns 200 hi", fn: 'if (typeof ex.handle !== "function") return "No handle function found"; const r = ex.handle({ method: "GET", path: "/hello" }) || {}; return (r.status === 200 && r.body === "hi") || "Returned " + JSON.stringify(r);' },
+        { desc: "POST /hello returns 405", fn: 'const r = ex.handle({ method: "POST", path: "/hello" }) || {}; return r.status === 405 || "Returned " + JSON.stringify(r);' }] },
+  ],
+});
 const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
 
 /* ---------------------------------------------------------------
@@ -1200,6 +1602,15 @@ function renderLesson() {
       }).join("") + "</div>" + (picked !== undefined ? '<p class="why">' + (solved ? "Right. " : "Not quite, try another. ") + (solved ? esc(q.why) : "") + "</p>" : "") + "</div>";
     }).join("");
     if (state.done[l.id]) h += successBanner(l, true);
+  } else if (l.type === "terminal") {
+    const run = lastRun[l.id];
+    h += '<div class="task"><div class="task-label">Do it in your terminal</div>' +
+      '<p class="term-note">In VS Code, open a new terminal with the <b>+</b> button so the course keeps running. Then follow the steps.</p>' +
+      '<ol class="term-steps">' + l.steps.map((s, i) => '<li><p>' + inline(esc(s.t)) + "</p>" +
+        (s.cmd ? '<div class="cmd"><pre>' + esc(s.cmd) + '</pre><button class="btn small" data-act="copy-cmd" data-i="' + i + '">Copy</button></div>' : "") + "</li>").join("") + "</ol></div>";
+    h += '<div class="task"><div class="task-label">Check your work</div>' + checksHTML({ tests: l.checks.map(d => ({ desc: d })) }, run) +
+      '<div class="actions-row"><button class="btn primary" data-act="check-terminal">Check my work</button><button class="btn" data-act="hint">I\'m stuck</button></div></div>';
+    h += '<div id="feedback">' + (run && run.passed ? successBanner(l) : state.done[l.id] ? successBanner(l, true) : run && run.error ? '<div class="banner warn"><p><strong>Couldn\'t check.</strong>' + esc(run.error) + "</p></div>" : "") + "</div>";
   } else {
     if (l.example) {
       h += '<div class="example"><div class="example-head"><span>example</span><button class="btn small" data-act="run-example">Run it</button></div><pre>' + esc(l.example) + '</pre><div class="out" id="exOut" hidden></div></div>';
@@ -1207,19 +1618,21 @@ function renderLesson() {
     const exs = exercisesOf(l);
     const ex = currentEx(l);
     const run = lastRun[ex.key];
-    if (exs.length > 1) {
+    if (exs.length > 1 || !l.type) {
       h += '<div class="steps" role="tablist" aria-label="Exercises">' + exs.map((e, i) =>
         '<button class="step' + (e.key === ex.key ? " on" : "") + (exDone(l, e) ? " done" : "") + '" role="tab" aria-selected="' + (e.key === ex.key) + '" data-act="go-ex" data-i="' + i + '"><span class="dot">' + (exDone(l, e) ? "✓" : i + 1) + "</span>" + esc(e.label) + "</button>").join("") +
         '<button class="step more" data-act="practice">+ Another exercise</button></div>';
     }
-    h += '<div class="task"><div class="task-label">' + (exs.length > 1 ? esc(ex.label) : "Your turn") + '</div><div class="prose">' + md(ex.task) + "</div>" + checksHTML(ex, run) + "</div>";
+    h += '<div class="task"><div class="task-label">' + (exs.length > 1 ? esc(ex.label) : "Your turn") + '</div><div class="prose">' + md(ex.task) + "</div>" +
+      (l.tables ? '<div class="tables"><span>Tables</span><pre>' + esc(l.tables) + "</pre></div>" : "") + checksHTML(ex, run) + "</div>";
     const code = state.code[ex.key] !== undefined ? state.code[ex.key] : (ex.starter || "");
     h += '<div class="workbench"><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true">1</pre>' +
-      '<textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" placeholder="// type your code here">' + esc(code) + "</textarea></div>" +
+      '<textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" placeholder="' + (l.type === "web" ? "<!-- your HTML here -->" : l.type === "sql" ? "-- your SQL here" : "// type your code here") + '">' + esc(code) + "</textarea></div>" +
       '<div class="bar"><button class="btn primary" data-act="run">' + (ex.tests ? "Run & check" : "Run") + '</button>' +
       (l.type === "ai" ? '<button class="btn" data-act="ai-check">Check with tutor</button>' : "") +
       '<button class="btn" data-act="hint">Hint</button><button class="btn" data-act="reset">Reset</button><span class="kbd">Ctrl/⌘ + Enter</span></div>' +
-      '<div class="console" id="console">' + consoleHTML(run) + "</div></div>";
+      (l.type === "web" ? '<div class="preview-wrap"><div class="clabel"><span>Preview</span></div><iframe id="preview" class="preview" title="Preview of your page" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe></div>' : "") +
+      '<div class="console" id="console">' + (l.type === "sql" ? sqlResultHTML(run) : consoleHTML(run)) + "</div></div>";
     h += '<div id="feedback">' + feedbackHTML(l) + "</div>";
   }
 
@@ -1233,6 +1646,7 @@ function renderLesson() {
   root.innerHTML = h;
   $("#main").scrollTop = 0;
   setupEditor();
+  if (l.type === "web") showPreview($("#code").value);
   renderQuick();
 }
 
@@ -1249,14 +1663,14 @@ function successBanner(l, quiet) {
   const fast = (state.attempts[l.id] || 0) === 0 && !(state.hints[l.id] > 0);
   return '<div class="banner ok"><p><strong>' + (quiet ? "Done." : fast ? "Clean, first try." : "You got it.") + "</strong>" +
     (quiet ? "You can redo it anytime." : fast ? "That's +10 XP. Want a harder one on the same idea?" : "+10 XP. The struggle is where the learning happens.") + '</p><div class="actions">' +
-    (fast && l.type !== "ai" && !quiet ? '<button class="btn" data-act="bonus">Bonus challenge</button>' : "") +
+    (fast && !l.type && !quiet ? '<button class="btn" data-act="bonus">Bonus challenge</button>' : "") +
     (next ? '<button class="btn primary" data-go="' + next.id + '">Next: ' + esc(next.title) + " →</button>" : "") + "</div></div>";
 }
 
 /* Exercises: warm-ups first, then the lesson's own task as the challenge.
    The challenge keeps the lesson's id as its key so earlier progress still counts. */
 function exercisesOf(l) {
-  if (l.type === "quiz") return [];
+  if (l.type === "quiz" || l.type === "terminal") return [];
   const main = { key: l.id, label: "Challenge", task: l.task, starter: l.starter, exports: l.exports, tests: l.tests, main: true };
   if (l.type === "ai") return [main];
   return (WARMUPS[l.id] || []).map((w, i) => Object.assign({ key: l.id + "#w" + (i + 1), label: "Warm-up " + (i + 1) }, w)).concat(main);
@@ -1308,7 +1722,7 @@ function feedbackHTML(l) {
   if (state.done[l.id] && !run) return successBanner(l, true);
   const fails = state.attempts[l.id] || 0;
   if (run && !run.passed && fails >= 2) {
-    return '<div class="banner warn"><p><strong>Stuck? Totally normal.</strong>Get a nudge from the tutor, or try a smaller warm-up on the same idea first.</p><div class="actions"><button class="btn" data-act="hint">Get a hint</button><button class="btn primary" data-act="warmup">Easier warm-up</button></div></div>';
+    return '<div class="banner warn"><p><strong>Stuck? Totally normal.</strong>Get a nudge from the tutor, or try a smaller warm-up on the same idea first.</p><div class="actions"><button class="btn' + (l.type ? " primary" : "") + '" data-act="hint">Get a hint</button>' + (!l.type ? '<button class="btn primary" data-act="warmup">Easier warm-up</button>' : "") + '</div></div>';
   }
   return "";
 }
@@ -1375,6 +1789,8 @@ async function doRun() {
   const l = findLesson(state.current);
   const ta = $("#code");
   if (!l || !ta) return;
+  if (l.type === "web") return doWebRun(l);
+  if (l.type === "sql") return doSqlRun(l);
   const ex = currentEx(l);
   const btn = document.querySelector('[data-act="run"]');
   btn.disabled = true; btn.textContent = "Running…";
@@ -1409,10 +1825,149 @@ async function doRun() {
   if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
+/* ---------- Web lessons: live preview in an iframe ---------- */
+const PREVIEW_PRELUDE = '<script>window.__logs=[];window.__errors=[];(function(){var f=function(v){if(typeof v==="string")return v;try{return JSON.stringify(v)}catch(e){return String(v)}};console.log=function(){__logs.push([].map.call(arguments,f).join(" "))};window.addEventListener("error",function(e){__errors.push(e.message)});window.addEventListener("unhandledrejection",function(e){__errors.push(String(e.reason&&e.reason.message||e.reason))})})();<\/script><style>body{font-family:system-ui,sans-serif;margin:12px;color:#111;background:#fff}</style>';
+function loadFrame(frame, html) {
+  return new Promise(resolve => {
+    frame.onload = () => resolve();
+    frame.srcdoc = PREVIEW_PRELUDE + html;
+  });
+}
+function showPreview(html) { const f = $("#preview"); if (f) loadFrame(f, html); }
+
+async function doWebRun(l) {
+  const code = $("#code").value;
+  const frame = $("#preview");
+  const btn = document.querySelector('[data-act="run"]');
+  btn.disabled = true; btn.textContent = "Running…";
+  await loadFrame(frame, code);
+  await new Promise(r => setTimeout(r, l.wait || 300));
+  const doc = frame.contentDocument, win = frame.contentWindow;
+  const logs = (win.__logs || []).slice();
+  const errors = (win.__errors || []).slice();
+  const AF = Object.getPrototypeOf(async function () {}).constructor;
+  const results = [];
+  for (const t of l.tests) {
+    try { const r = await new AF("doc", "win", "logs", "code", t.fn)(doc, win, logs, code); results.push({ ok: r === true, msg: typeof r === "string" ? r : "" }); }
+    catch (e) { results.push({ ok: false, msg: e.name + ": " + e.message }); }
+  }
+  const run = { logs, results, error: errors.length ? { name: "Error", message: errors[0], line: null } : null };
+  run.passed = !run.error && results.every(r => r.ok);
+  finishRun(l, currentEx(l), run);
+  btn.disabled = false; btn.textContent = "Run & check";
+  showPreview(code); // fresh copy of the page to play with
+}
+
+/* ---------- SQL lessons: real SQLite (sql.js) in the browser ---------- */
+const SQLJS = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/";
+let sqlPromise = null;
+function loadSql() {
+  if (!sqlPromise) sqlPromise = new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = SQLJS + "sql-wasm.js";
+    tag.onload = () => window.initSqlJs({ locateFile: f => SQLJS + f }).then(resolve, reject);
+    tag.onerror = () => reject(new Error("Couldn't load the database engine. Check your internet connection."));
+    document.head.appendChild(tag);
+  }).catch(e => { sqlPromise = null; throw e; });
+  return sqlPromise;
+}
+async function runSql(l, sql) {
+  const SQL = await loadSql();
+  const db = new SQL.Database();
+  db.run(l.seed);
+  let res = null, error = null;
+  try { const out = db.exec(sql); res = out.length ? out[out.length - 1] : null; }
+  catch (e) { error = { name: "SQL error", message: e.message, line: null }; }
+  return { db, res, error };
+}
+function sqlTable(res) {
+  if (!res) return '<div class="empty">Done. No rows returned.</div>';
+  return '<div class="sql-wrap"><table class="sql"><thead><tr>' + res.columns.map(c => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+    res.values.map(r => "<tr>" + r.map(v => "<td>" + esc(v === null ? "NULL" : v) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" +
+    '<div class="empty">' + res.values.length + " row" + (res.values.length === 1 ? "" : "s") + "</div>";
+}
+function sqlResultHTML(run) {
+  if (!run) return '<div class="clabel"><span>Result</span></div><div class="empty">Run your query to see the result here.</div>';
+  if (run.error) return '<div class="clabel"><span>Result</span></div><div class="err">' + esc(run.error.message) + '</div><div class="err-help"><span>Check spelling, commas, quotes around text, and the ; at the end.</span><button class="btn small" data-act="explain-error">Explain this error</button></div>';
+  return '<div class="clabel"><span>Result</span></div>' + sqlTable(run.res);
+}
+async function doSqlRun(l) {
+  const code = $("#code").value;
+  const btn = document.querySelector('[data-act="run"]');
+  btn.disabled = true; btn.textContent = "Running…";
+  let run;
+  try {
+    const { db, res, error } = await runSql(l, code);
+    const results = [];
+    if (!error) {
+      for (const t of l.tests) {
+        try { const r = new Function("res", "db", "code", t.fn)(res, db, code); results.push({ ok: r === true, msg: typeof r === "string" ? r : "" }); }
+        catch (e) { results.push({ ok: false, msg: e.message }); }
+      }
+    }
+    run = { res, error, results, logs: res ? res.values.map(r => r.join(" | ")) : [] };
+    run.passed = !error && results.every(r => r.ok);
+  } catch (e) { run = { res: null, error: { name: "Error", message: e.message }, results: [] }; run.passed = false; }
+  finishRun(l, currentEx(l), run);
+  btn.disabled = false; btn.textContent = "Run & check";
+}
+
+/* Shared: record a run, update checks, console and feedback. */
+function finishRun(l, ex, run) {
+  if (run.passed) complete(l); else state.attempts[ex.key] = (state.attempts[ex.key] || 0) + 1;
+  scheduleSave();
+  lastRun[ex.key] = run;
+  $("#console").innerHTML = l.type === "sql" ? sqlResultHTML(run) : consoleHTML(run);
+  const c = $("#checks"); if (c) c.outerHTML = checksHTML(ex, run);
+  $("#feedback").innerHTML = feedbackHTML(l);
+  if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---------- Terminal lessons: the local server checks ~/ground-up-practice ---------- */
+async function checkTerminal() {
+  const l = findLesson(state.current);
+  const btn = document.querySelector('[data-act="check-terminal"]');
+  btn.disabled = true; btn.textContent = "Checking…";
+  let run;
+  try {
+    const res = await fetch("/api/check/" + l.check, { method: "POST" });
+    if (!res.ok) throw new Error("The course server couldn't check this. Restart it with npm start and try again.");
+    const data = await res.json();
+    run = { results: data.results, passed: data.results.every(r => r.ok) };
+  } catch (e) {
+    run = { results: [], passed: false, error: location.protocol.startsWith("http") ? e.message : "Hands-on lessons need the course server. Open it with npm start." };
+  }
+  lastRun[l.id] = run;
+  if (run.passed) complete(l); else state.attempts[l.id] = (state.attempts[l.id] || 0) + 1;
+  scheduleSave();
+  const y = $("#main").scrollTop;
+  renderLesson();
+  $("#main").scrollTop = y;
+  if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function copyCmd(i) {
+  const l = findLesson(state.current);
+  const text = l.steps[i].cmd;
+  const btn = document.querySelector('[data-act="copy-cmd"][data-i="' + i + '"]');
+  const done = ok => { if (btn) { btn.textContent = ok ? "Copied" : "Select it"; setTimeout(() => { btn.textContent = "Copy"; }, 1500); } };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+}
+
 async function runExample() {
   const l = findLesson(state.current);
   const out = $("#exOut");
   out.hidden = false;
+  if (l.type === "web") {
+    out.innerHTML = '<iframe class="preview ex-frame" title="Example preview" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>';
+    loadFrame(out.querySelector("iframe"), l.example);
+    return;
+  }
+  if (l.type === "sql") {
+    out.textContent = "running…";
+    try { const r = await runSql(l, l.example); out.innerHTML = r.error ? esc(r.error.message) : sqlTable(r.res); }
+    catch (e) { out.textContent = e.message; }
+    return;
+  }
   out.textContent = "running…";
   const r = await runCode(l.example, { tests: [] });
   out.textContent = (r.logs || []).join("\n") + (r.error ? (r.logs && r.logs.length ? "\n" : "") + r.error.name + ": " + r.error.message : "") || "(nothing printed)";
@@ -1462,6 +2017,13 @@ const LEARNS = {
   objects: "objects and dot access", methods: ".map, .filter and arrow functions", realdata: "arrays of objects, chaining .filter and .map",
   debugging: "reading error messages", breakdown: "planning steps; split, reverse, join, replaceAll, slice, toUpperCase", bigo: "Set and why nested loops are slow",
   async: "async / await, Promises and setTimeout", testing: "writing PASS / FAIL checks", aicode: "spotting edge cases and off-by-one bugs",
+  "js-errors": "try / catch and throw", "js-classes": "classes, constructor, this and methods", "js-recursion": "recursion and base cases",
+  "dsa-stack": "stacks and queues (push, pop, shift)", "dsa-hashmap": "hash maps with objects and Map", "dsa-binary": "binary search", "dsa-sort": "sort with compare functions",
+  "cli-basics": "terminal: pwd, ls, cd, mkdir, touch", "cli-files": "terminal: echo, cat, cp, mv, rm",
+  "git-repo": "git init, add, commit, status", "git-history": "git log, diff, restore", "git-branches": "git branches, switch and merge", "git-conflicts": "resolving merge conflicts",
+  "gh-push": "git remotes, push and pull", "gh-pr": "pull requests on GitHub", "gh-ignore": ".gitignore",
+  "web-html": "HTML tags", "web-css": "CSS selectors and properties", "web-dom": "the DOM: querySelector, textContent, addEventListener", "web-forms": "inputs and .value", "web-fetch": "fetch and .json()",
+  "be-server": "server request handlers", "be-sql": "SQL SELECT, WHERE, ORDER BY", "be-sql2": "SQL JOIN, INSERT, UPDATE, DELETE",
 };
 function scopeLine(l) {
   const base = (l && l.parent && BY_ID[l.parent]) || l;
@@ -1539,6 +2101,8 @@ function renderQuick() {
   const l = findLesson(state.current);
   const items = l && l.type === "quiz"
     ? [["Quiz me on this", "quizme"], ["Explain it simpler", "simpler"], ["Real example", "real"]]
+    : l && l.type === "terminal"
+    ? [["I got an error", "termerr"], ["Explain these commands", "cmds"], ["Hint", "hint"]]
     : [["Hint", "hint"], ["What's wrong with my code?", "wrong"], ["Explain my code", "mycode"], ["Real-world example", "real"]];
   $("#quick").innerHTML = items.map(([t, k]) => '<button class="chip" data-ask="' + k + '">' + esc(t) + "</button>").join("");
 }
@@ -1550,6 +2114,8 @@ const PRESETS = {
   real: () => "Show me where this shows up in a real app, with a tiny example.",
   wrong: () => "What's wrong with my code? Don't just fix it, point me at it.",
   mycode: () => "Walk me through what my code does, line by line, briefly.",
+  termerr: () => "I ran one of the commands and got an error or something unexpected. Ask me to paste what the terminal said, and help me fix it.",
+  cmds: () => "Explain what each command in these steps does, in plain words, one line each.",
   quizme: () => "Quiz me with one quick question on this, then wait for my answer.",
   hint: () => {
     const id = state.current;
@@ -1568,6 +2134,11 @@ function buildContext() {
   let c = "## Current lesson: " + l.title + "\n" + l.explain + "\n";
   if (l.type === "quiz") {
     c += "\n(This is a quiz lesson.)\n";
+  } else if (l.type === "terminal") {
+    c += "\nThis is a hands-on lesson. The learner types these commands in the macOS terminal (zsh) inside VS Code. Their practice folder is ~/ground-up-practice.\nSteps:\n" +
+      l.steps.map((st, i) => (i + 1) + ". " + st.t + (st.cmd ? "\n" + st.cmd : "")).join("\n") + "\n";
+    const run = lastRun[l.id];
+    if (run && run.results) c += "\nLast check: " + l.checks.map((d, i) => d + " = " + (run.results[i] && run.results[i].ok ? "pass" : "FAIL" + (run.results[i] && run.results[i].msg ? " (" + run.results[i].msg + ")" : ""))).join("; ") + "\n";
   } else {
     const ex = currentEx(l);
     c += "\nCurrent exercise (" + ex.label + "): " + ex.task + "\n";
@@ -1638,7 +2209,7 @@ function showProfile() {
   const paces = [["chill", "Chill", "Small steps, more examples"], ["steady", "Steady", "Normal pace"], ["fast", "Speedrun", "Short explanations, push me"]];
   const group = (title, key, arr) => '<div class="choice-group"><h3>' + title + "</h3>" + arr.map(([v, b, s]) => '<button class="choice" data-k="' + key + '" data-v="' + v + '" aria-pressed="' + (p[key] === v) + '"><b>' + b + "</b><span>" + s + "</span></button>").join("") + "</div>";
   $("#modalRoot").innerHTML = '<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">' + (state.profile ? "Change your pace" : "Learn it from the ground up") + "</h2><p>" +
-    (state.profile ? "The tutor adjusts how it explains things." : LESSONS.length + " short lessons, from variables to AWS, Jira and system design. You write real code, it gets checked right away, and a Claude tutor helps when you're stuck.") + "</p>" +
+    (state.profile ? "The tutor adjusts how it explains things." : LESSONS.length + " short lessons: from variables to Git, GitHub, web pages, databases and system design. You write real code, it gets checked right away, and a Claude tutor helps when you're stuck.") + "</p>" +
     group("Where are you at?", "level", levels) + group("Pace", "pace", paces) +
     '<button class="btn primary" id="startBtn" style="justify-content:center;padding:11px">' + (state.profile ? "Save" : "Start lesson 1") + "</button>" +
     (p.level !== "new" && !state.profile ? '<p style="margin:0;font-size:13px;color:var(--muted)">Already know a lesson? Every lesson has an "I know this, skip" button.</p>' : "") + "</div></div>";
@@ -1675,6 +2246,8 @@ document.addEventListener("click", e => {
   else if (act === "explain-error") ask("I got this error. What does it mean in plain words, and where should I look?");
   else if (act === "reset") { const k = currentEx(l).key; delete state.code[k]; delete lastRun[k]; scheduleSave(); renderLesson(); }
   else if (act === "go-ex") goEx(Number(t.dataset.i));
+  else if (act === "check-terminal") checkTerminal();
+  else if (act === "copy-cmd") copyCmd(Number(t.dataset.i));
   else if (act === "practice") generateLesson("practice", { base: l });
   else if (act === "skip") { complete(l); const n = nextLesson(l); if (n) go(n.id); else renderLesson(); }
   else if (act === "warmup") generateLesson("warm-up", { base: l });

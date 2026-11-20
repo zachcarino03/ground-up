@@ -5,8 +5,8 @@
 // your own computer can open it.
 
 import http from "node:http";
-import { spawn, spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync, renameSync, existsSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,93 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = "127.0.0.1";
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
 const PROGRESS_FILE = path.join(here, "progress.json");
+
+/* ---------------------------------------------------------------
+   Hands-on lesson checks (command line, Git, GitHub).
+   They only LOOK at ~/ground-up-practice with fixed, read-only
+   commands. Nothing the page sends is ever run as a command.
+---------------------------------------------------------------- */
+const PRACTICE = path.join(os.homedir(), "ground-up-practice");
+const REPO = path.join(PRACTICE, "my-first-repo");
+const isDir = p => { try { return statSync(p).isDirectory(); } catch { return false; } };
+const isFile = p => { try { return statSync(p).isFile(); } catch { return false; } };
+const read = p => { try { return readFileSync(p, "utf8"); } catch { return null; } };
+function git(args, cwd = REPO, timeout = 15000) {
+  if (!isDir(cwd)) return null;
+  try { return execFileSync("git", args, { cwd, encoding: "utf8", timeout, stdio: ["ignore", "pipe", "ignore"] }).trim(); }
+  catch { return null; }
+}
+const isRepo = () => isDir(REPO) && git(["rev-parse", "--show-toplevel"]) !== null && isDir(path.join(REPO, ".git"));
+const commitCount = (ref = "HEAD") => Number(git(["rev-list", "--count", ref]) || 0);
+const clean = () => isRepo() && git(["status", "--porcelain"]) === "";
+const onGitHub = () => /github\.com/i.test(git(["remote", "get-url", "origin"]) || "");
+const remoteMain = () => (git(["ls-remote", "origin", "refs/heads/main"], REPO, 20000) || "").split(/\s+/)[0] || null;
+const localMain = () => git(["rev-parse", "--verify", "main"]);
+const tildePath = p => p.replace(os.homedir(), "~");
+
+const CHECKS = {
+  "terminal-basics": () => [
+    [isDir(PRACTICE), "No " + tildePath(PRACTICE) + " folder yet."],
+    [isDir(path.join(PRACTICE, "notes")), "No notes folder inside ground-up-practice yet."],
+    [isFile(path.join(PRACTICE, "notes", "today.txt")), "No notes/today.txt file yet."],
+  ],
+  "terminal-files": () => [
+    [/hello/i.test(read(path.join(PRACTICE, "hello.txt")) || ""), "hello.txt is missing or doesn't contain hello."],
+    [isFile(path.join(PRACTICE, "notes", "copy.txt")), "No notes/copy.txt yet."],
+    [!isFile(path.join(PRACTICE, "copy.txt")), "copy.txt is still in ground-up-practice. Move it with mv."],
+    [!isFile(path.join(PRACTICE, "trash.txt")), "trash.txt still exists. Delete it with rm."],
+  ],
+  "git-first-repo": () => [
+    [!!git(["config", "--global", "user.name"], PRACTICE), "Git doesn't know your name yet. Run the git config step."],
+    [isRepo(), "my-first-repo isn't a Git repo yet. Run git init inside it."],
+    [isRepo() && git(["ls-files", "README.md"]) === "README.md", "README.md isn't committed yet."],
+    [commitCount() >= 1, "No commits yet."],
+    [clean(), "There are changes that aren't committed. Check git status."],
+  ],
+  "git-history": () => [
+    [commitCount() >= 3, "You have " + commitCount() + " commit(s). Make at least 3."],
+    [Number(git(["rev-list", "--count", "HEAD", "--", "README.md"]) || 0) >= 2, "Change README.md in at least 2 commits."],
+    [clean(), "There are changes that aren't committed. Check git status."],
+  ],
+  "git-branches": () => [
+    [!!localMain(), "No branch called main. Run git branch -M main."],
+    [!!git(["rev-parse", "--verify", "add-about"]), "No add-about branch yet."],
+    [git(["cat-file", "-e", "main:about.md"]) !== null, "about.md isn't on main yet. Merge add-about into main."],
+    [clean(), "There are changes that aren't committed. Check git status."],
+  ],
+  "git-conflicts": () => [
+    [Number(git(["rev-list", "--merges", "--count", "HEAD"]) || 0) >= 1, "No merge commit yet. Merge the conflict branch."],
+    [!isFile(path.join(REPO, ".git", "MERGE_HEAD")), "You're still in the middle of a merge. Fix the file, then git add and git commit."],
+    [git(["grep", "-l", "<<<<<<<"]) === null, "A file still has <<<<<<< conflict markers in it."],
+    [clean(), "There are changes that aren't committed. Check git status."],
+  ],
+  "github-push": () => {
+    const local = localMain(), remote = onGitHub() ? remoteMain() : null;
+    return [
+      [onGitHub(), "No GitHub remote yet. Run git remote add origin <your repo URL>."],
+      [!!remote, "main isn't on GitHub yet. Run git push -u origin main."],
+      [!!remote && remote === local, "GitHub's main doesn't match yours. Push again."],
+    ];
+  },
+  "github-pr": () => {
+    const local = localMain(), remote = onGitHub() ? remoteMain() : null;
+    return [
+      [git(["cat-file", "-e", "main:contact.md"]) !== null, "contact.md isn't on your main yet. Merge the PR, then git pull."],
+      [Number(git(["rev-list", "--merges", "--count", "--grep=Merge pull request", "main"]) || 0) >= 1, "No merged pull request found on main yet."],
+      [!!remote && remote === local, "Your main doesn't match GitHub's. Run git switch main, then git pull."],
+    ];
+  },
+  "github-gitignore": () => {
+    const gi = read(path.join(REPO, ".gitignore")) || "";
+    const local = localMain(), remote = onGitHub() ? remoteMain() : null;
+    return [
+      [/node_modules/.test(gi) && /\.env/.test(gi), ".gitignore needs node_modules/ and .env lines."],
+      [git(["cat-file", "-e", "main:.gitignore"]) !== null, ".gitignore isn't committed on main."],
+      [git(["ls-files", "secret.env"]) === "", "secret.env is tracked by Git. It should be ignored."],
+      [!!remote && remote === local, "Push main to GitHub."],
+    ];
+  },
+};
 
 const claudeFound = spawnSync(CLAUDE, ["--version"], { encoding: "utf8", shell: process.platform === "win32" }).status === 0;
 
@@ -114,6 +201,16 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && url.pathname === "/api/status") return sendJSON(res, 200, { ai: claudeFound });
+    const check = url.pathname.match(/^\/api\/check\/([a-z-]+)$/);
+    if (req.method === "POST" && check) {
+      const run = CHECKS[check[1]];
+      if (!run) return sendJSON(res, 404, { code: "unknown_check", message: "Unknown lesson." });
+      return sendJSON(res, 200, { practice: tildePath(PRACTICE), results: run().map(([ok, msg]) => ({ ok: !!ok, msg: ok ? "" : msg })) });
+    }
+    // Small demo API for the fetch lesson.
+    if (req.method === "GET" && url.pathname === "/api/demo/users") {
+      return sendJSON(res, 200, [{ id: 1, name: "Ana", role: "designer" }, { id: 2, name: "Ben", role: "engineer" }, { id: 3, name: "Cy", role: "engineer" }]);
+    }
     // Progress lives in progress.json next to this file, so every browser shares it.
     if (req.method === "GET" && url.pathname === "/api/progress") {
       if (!existsSync(PROGRESS_FILE)) return sendJSON(res, 200, {});

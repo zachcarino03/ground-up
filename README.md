@@ -18,11 +18,23 @@ Then open http://localhost:3000.
 
 ## What's inside
 
-- **34 lessons in 8 units**: basics, decisions, loops, functions, data, thinking like an engineer, real-world SWE, and the tech world (AWS, Docker, Jira/Agile, databases, security, system design, AI).
-- **Instant checks**: your code runs in the browser and gets tested on the spot.
-- **AI tutor**: knows your lesson, your code and your last error. Gives hints, not answers.
-- **Adapts to you**: easier warm-ups when you're stuck, bonus challenges when you breeze through, and "Teach me anything" for any topic.
-- **Progress saves automatically** in your browser.
+63 lessons in 15 units, from your first line of code to working like a software engineer:
+
+1. The basics · 2. Making decisions · 3. Loops and lists · 4. Functions · 5. Working with data
+6. More JavaScript (errors, classes, recursion, async, modules)
+7. Think like an engineer (debugging, breaking problems down, Big-O)
+8. Data structures & algorithms (stacks, hash maps, binary search, sorting)
+9. The command line · 10. Git · 11. GitHub (hands-on: real commands, checked by the server)
+12. Building for the web (HTML, CSS, DOM, forms, fetch, with a live preview)
+13. Backend & databases (request handlers, REST, real SQL in the browser)
+14. Professional practice (testing, checking AI code, reading codebases, code review, PRs)
+15. The tech world (AWS, Docker, Jira/Agile, security, system design, AI)
+
+- **Warm-ups → challenge**: coding lessons start with 2 easy warm-ups.
+- **Instant checks**: code runs in the browser and gets tested on the spot.
+- **Hands-on Git**: command line, Git and GitHub lessons happen in `~/ground-up-practice`; the server checks your work with read-only commands.
+- **AI tutor**: knows your lesson, your code and what you've learned so far. Gives hints, not answers.
+- **Progress** saves to `progress.json` on your computer, shared by every browser.
 
 ## Files
 
