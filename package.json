@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "start:sonnet": "TUTOR_MODEL=sonnet node server.js"
   },
   "engines": {
     "node": ">=18"

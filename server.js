@@ -51,9 +51,15 @@ function askClaude(req, res, { messages, effort }) {
     "--verbose",
     "--tools", "",
     "--no-session-persistence",
+    // Keep each call lean: no MCP servers, plugins, skills or settings from your Claude Code setup.
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources", "",
     "--system-prompt", "You are the AI tutor and lesson writer inside Ground Up, a coding course. Follow the instructions in each message exactly, including any required output format.",
   ];
   if (["low", "medium", "high"].includes(effort)) args.push("--effort", effort);
+  // Pick the tutor's model with TUTOR_MODEL (e.g. "sonnet" uses about half the usage of Opus).
+  if (process.env.TUTOR_MODEL) args.push("--model", process.env.TUTOR_MODEL);
 
   // Run from a temp folder so Claude Code doesn't pick up project files.
   const child = spawn(CLAUDE, args, { cwd: os.tmpdir(), shell: process.platform === "win32" });
@@ -123,6 +129,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`\n  Ground Up is running → http://localhost:${PORT}\n`);
   console.log(claudeFound
-    ? "  AI tutor: on (using your Claude Code login)\n"
+    ? `  AI tutor: on (using your Claude Code login, model: ${process.env.TUTOR_MODEL || "your Claude Code default"})\n`
     : "  AI tutor: off. Install Claude Code and log in, then restart.\n    https://code.claude.com\n");
 });
