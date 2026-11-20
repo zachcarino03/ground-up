@@ -1,0 +1,1366 @@
+<title>Ground Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three-pane workbench. Lesson map on the left, lesson + editor in the middle, tutor on the right. Panes collapse into drawers on phones. */
+:root {
+  --bg: #ECEEF4;
+  --surface: #FFFFFF;
+  --surface-2: #F5F6FA;
+  --ink: #151A2D;
+  --muted: #5B6179;
+  --line: #D8DBE6;
+  --accent: #3442F0;
+  --accent-soft: #E3E6FF;
+  --accent-ink: #FFFFFF;
+  --ok: #0E7F57;
+  --ok-soft: #DDF3EA;
+  --bad: #C2353A;
+  --bad-soft: #FBE4E5;
+  --warn: #9A6200;
+  --warn-soft: #FFF1D6;
+  --code-bg: #161A2C;
+  --code-fg: #E4E7F3;
+  --code-dim: #6D7392;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1120; --surface: #161A2C; --surface-2: #1C2136; --ink: #E7E9F4; --muted: #9AA0BA; --line: #2A3049;
+    --accent: #7E88FF; --accent-soft: #252B57; --accent-ink: #0E1120;
+    --ok: #44CC93; --ok-soft: #133628; --bad: #FF7A7F; --bad-soft: #3A1A20; --warn: #F2B648; --warn-soft: #36290F;
+    --code-bg: #0A0C17; --code-fg: #E4E7F3; --code-dim: #5D6383;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1120; --surface: #161A2C; --surface-2: #1C2136; --ink: #E7E9F4; --muted: #9AA0BA; --line: #2A3049;
+  --accent: #7E88FF; --accent-soft: #252B57; --accent-ink: #0E1120;
+  --ok: #44CC93; --ok-soft: #133628; --bad: #FF7A7F; --bad-soft: #3A1A20; --warn: #F2B648; --warn-soft: #36290F;
+  --code-bg: #0A0C17; --code-fg: #E4E7F3; --code-dim: #5D6383;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre, textarea.code { font-family: var(--font-mono); }
+
+.shell { height: 100%; display: flex; flex-direction: column; }
+
+/* Header */
+.top { display: flex; align-items: center; gap: 12px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.top-meta { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.meter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meter-bar { width: 90px; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.meter-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.xp { font-family: var(--font-mono); font-size: 12px; padding: 3px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.save-state { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.save-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.save-state.pending::before { background: var(--warn); }
+@media (max-width: 560px) { .save-state { font-size: 0; gap: 0; } }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--ink); background: var(--surface-2); }
+.btn.small { padding: 4px 9px; font-size: 13px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.only-narrow { display: none; }
+
+/* Panes */
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: 256px minmax(0, 1fr) 370px; }
+.pane { min-height: 0; overflow-y: auto; }
+.map { border-right: 1px solid var(--line); background: var(--surface); padding: 14px 12px 24px; }
+.main { padding-block: 26px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.main-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.tutor { border-left: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+
+/* Lesson map */
+.unit { margin-bottom: 14px; }
+.unit-head { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 6px 8px; display: flex; justify-content: space-between; }
+.unit-head span:last-child { font-family: var(--font-mono); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.lesson-link { width: 100%; text-align: left; border: 0; background: transparent; padding: 6px 8px; border-radius: 7px; display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.lesson-link:hover { background: var(--surface-2); }
+.lesson-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dot { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 10px; line-height: 1; }
+.lesson-link.done .dot { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.lesson-link.active .dot { border-color: var(--accent); }
+.lesson-link .tag { margin-left: auto; font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+.anything { margin-top: 8px; padding: 12px; border-radius: var(--radius); background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.anything h3 { margin: 0; font-family: var(--font-display); font-size: 15px; }
+.anything p { margin: 0; font-size: 13px; color: var(--muted); }
+.anything form { display: flex; gap: 6px; }
+.anything input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 6px 9px; font: inherit; font-size: 13px; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Lesson */
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.eyebrow .pill { text-transform: none; letter-spacing: 0; font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); }
+h1.title { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; letter-spacing: -0.03em; margin: 6px 0 0; text-wrap: balance; }
+.prose { font-size: 16px; max-width: 65ch; }
+.prose p { margin: 0 0 12px; }
+.prose ul, .prose ol { margin: 0 0 12px; padding-left: 22px; }
+.prose li { margin-bottom: 4px; }
+.prose code, .msg code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+pre.cb { margin: 0 0 12px; background: var(--code-bg); color: var(--code-fg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+pre.cb code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+.helpers { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.helpers .label { font-size: 13px; color: var(--muted); margin-right: 2px; }
+
+.example { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--code-bg); }
+.example-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; color: var(--code-dim); font-size: 12px; font-family: var(--font-mono); border-bottom: 1px solid rgba(255,255,255,.07); }
+.example-head .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.18); }
+.example pre { margin: 0; padding: 14px; color: var(--code-fg); font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+.example .out { border-top: 1px dashed rgba(255,255,255,.12); padding: 10px 14px; font-family: var(--font-mono); font-size: 13px; color: #9FE3C1; white-space: pre-wrap; }
+
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.task-label { font-family: var(--font-display); font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.task-label .n { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--muted); }
+.task .prose { font-size: 15.5px; }
+.task .prose p:last-child { margin-bottom: 0; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.checks li { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); }
+.checks .mark { width: 18px; height: 18px; flex: none; border-radius: 5px; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 11px; margin-top: 1px; }
+.checks li.pass { color: var(--ink); }
+.checks li.pass .mark { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.checks li.fail .mark { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.checks .why { display: block; font-size: 12.5px; color: var(--bad); font-family: var(--font-mono); }
+.checks .opt { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+.workbench { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--code-bg); }
+.editor { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.gutter { margin: 0; padding: 14px 8px 14px 12px; color: var(--code-dim); font-size: 13.5px; line-height: 1.6; text-align: right; user-select: none; overflow: hidden; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+textarea.code { display: block; width: 100%; min-height: 230px; resize: vertical; border: 0; background: transparent; color: var(--code-fg); caret-color: #FFD25A; padding: 14px 14px 14px 6px; font-size: 13.5px; line-height: 1.6; white-space: pre; overflow: auto; tab-size: 2; outline: none; }
+textarea.code::placeholder { color: var(--code-dim); }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid rgba(255,255,255,.07); flex-wrap: wrap; }
+.bar .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.18); }
+.bar .btn.primary { background: #FFD25A; color: #161A2C; border-color: #FFD25A; }
+.bar .kbd { margin-left: auto; color: var(--code-dim); font-size: 12px; font-family: var(--font-mono); }
+.console { border-top: 1px solid rgba(255,255,255,.07); padding: 10px 14px 14px; font-family: var(--font-mono); font-size: 13px; color: var(--code-fg); min-height: 44px; }
+.console .clabel { font-size: 11px; color: var(--code-dim); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.console .line { white-space: pre-wrap; word-break: break-word; }
+.console .line::before { content: "› "; color: var(--code-dim); }
+.console .empty { color: var(--code-dim); }
+.console .err { color: #FF9A9E; white-space: pre-wrap; }
+.console .err-help { color: var(--code-fg); font-family: var(--font-body); font-size: 13.5px; margin-top: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.console .err-help .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.18); }
+
+.banner { border-radius: var(--radius); padding: 14px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.banner p { margin: 0; flex: 1 1 260px; }
+.banner strong { font-family: var(--font-display); font-size: 17px; display: block; }
+.banner.ok { background: var(--ok-soft); color: var(--ink); border: 1px solid var(--ok); }
+.banner.warn { background: var(--warn-soft); border: 1px solid var(--warn); }
+.banner .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.lesson-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* Quiz */
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.opts { display: flex; flex-direction: column; gap: 6px; }
+.opt-btn { text-align: left; border: 1px solid var(--line); background: var(--surface-2); padding: 9px 12px; border-radius: 8px; font-size: 14.5px; }
+.opt-btn:hover:not([disabled]) { border-color: var(--accent); }
+.opt-btn.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt-btn.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt-btn[disabled] { cursor: default; }
+.q .why { font-size: 14px; color: var(--muted); margin: 0; }
+
+/* Tutor */
+.tutor-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+.tutor-head h2 { margin: 0; font-family: var(--font-display); font-size: 17px; }
+.tutor-head p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.tutor-head .close { margin-left: auto; }
+.avatar { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; flex: none; }
+.msgs { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 92%; font-size: 14.5px; line-height: 1.55; min-width: 0; }
+.msg p { margin: 0 0 8px; }
+.msg p:last-child, .msg ul:last-child, .msg pre:last-child { margin-bottom: 0; }
+.msg ul, .msg ol { margin: 0 0 8px; padding-left: 20px; }
+.msg pre.cb { font-size: 12.5px; }
+.msg.bot { align-self: flex-start; }
+.msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 12px 12px 3px 12px; }
+.msg.me code { background: rgba(255,255,255,.18); border-color: transparent; color: inherit; }
+.msg.note { align-self: center; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+.msg .thinking { color: var(--muted); font-style: italic; }
+.quick { padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.compose { padding: 10px 16px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; align-items: flex-end; }
+.compose textarea { flex: 1; min-width: 0; resize: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 14.5px; max-height: 140px; }
+.tutor-off { margin: 16px; padding: 12px; border-radius: 8px; background: var(--warn-soft); font-size: 13.5px; }
+
+/* Modal */
+.scrim { position: fixed; inset: 0; background: rgba(10, 12, 24, .55); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.modal { background: var(--surface); border-radius: 14px; max-width: 520px; width: 100%; padding: 26px; display: flex; flex-direction: column; gap: 18px; max-height: 100%; overflow-y: auto; }
+.modal h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
+.modal > p { margin: 0; color: var(--muted); }
+.choice-group { display: flex; flex-direction: column; gap: 8px; }
+.choice-group h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.choice { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 1px; }
+.choice b { font-weight: 600; }
+.choice span { font-size: 13px; color: var(--muted); }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.drawer-scrim { display: none; }
+
+.loading-dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+@keyframes pop { 0% { transform: scale(.96); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+.banner.ok { animation: pop .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 240px minmax(0, 1fr); }
+  .tutor { position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 100%); z-index: 40; transform: translateX(105%); transition: transform .25s; box-shadow: -10px 0 40px rgba(0,0,0,.18); padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .tutor.open { transform: none; }
+  .only-narrow.tutor-btn { display: inline-flex; }
+  .drawer-scrim.show { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(10,12,24,.4); }
+}
+@media (max-width: 800px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .map { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 88%); z-index: 40; transform: translateX(-105%); transition: transform .25s; box-shadow: 10px 0 40px rgba(0,0,0,.18); padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); }
+  .map.open { transform: none; }
+  .only-narrow { display: inline-flex; }
+  .meter-bar { display: none; }
+  .brand { font-size: 18px; }
+  .main { padding-block: 18px 60px; }
+}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <button class="btn ghost small only-narrow" id="mapBtn" aria-label="Show lessons">☰ Lessons</button>
+    <div class="brand"><span class="brand-mark">{}</span>Ground Up</div>
+    <div class="top-meta">
+      <div class="meter"><span id="progText">0 / 26</span><div class="meter-bar"><div class="meter-fill" id="progFill" style="width:0%"></div></div></div>
+      <span class="save-state" id="saveState" title="Your progress, code and custom lessons are saved automatically">Saved in this browser</span>
+      <span class="xp" id="xp">0 XP</span>
+      <button class="btn ghost small" id="settingsBtn">Pace</button>
+      <button class="btn primary small only-narrow tutor-btn" id="tutorBtn">Ask tutor</button>
+    </div>
+  </header>
+  <div class="app">
+    <nav class="pane map" id="map" aria-label="Lessons"></nav>
+    <main class="pane main" id="main"><div class="main-inner" id="lesson"></div></main>
+    <aside class="pane tutor" id="tutor" aria-label="AI tutor">
+      <div class="tutor-head">
+        <div class="avatar">AI</div>
+        <div><h2>Tutor</h2><p id="tutorSub">Knows your lesson and your code</p></div>
+        <button class="btn ghost small close only-narrow tutor-btn" id="tutorClose" aria-label="Close tutor">✕</button>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="quick" id="quick"></div>
+      <form class="compose" id="compose">
+        <textarea id="ask" rows="1" placeholder="Ask anything, like “why do I need return?”"></textarea>
+        <button class="btn primary" id="sendBtn" type="submit">Send</button>
+      </form>
+    </aside>
+  </div>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+/* ---------------------------------------------------------------
+   Curriculum
+---------------------------------------------------------------- */
+const UNITS = [
+  { id: "u1", name: "The basics" },
+  { id: "u2", name: "Making decisions" },
+  { id: "u3", name: "Loops and lists" },
+  { id: "u4", name: "Functions" },
+  { id: "u5", name: "Working with data" },
+  { id: "u6", name: "Think like an engineer" },
+  { id: "u7", name: "Real-world SWE" },
+  { id: "u8", name: "The tech world" },
+];
+
+const LESSONS = [
+/* ---------- Unit 1 ---------- */
+{ id: "hello", unit: "u1", title: "Talking to the computer",
+  explain: "Code is a list of instructions. The computer runs them **top to bottom**, one line at a time.\n\n`console.log()` prints something so you can see it. It's how you peek at what your code is doing, and you'll use it constantly.\n\nText goes inside quotes. That's called a **string**.",
+  example: 'console.log("hi there");\nconsole.log("this runs second");',
+  task: "Print `Hello, world!` exactly. Then print your name on a second line.",
+  starter: "// write your code below\n",
+  tests: [
+    { desc: "First line is Hello, world!", fn: 'return logs[0] === "Hello, world!" || (logs[0] === undefined ? "Nothing printed yet" : "Your first line was: " + logs[0]);' },
+    { desc: "Prints a second line", fn: "return logs.length >= 2;" },
+  ] },
+{ id: "variables", unit: "u1", title: "Variables",
+  explain: "A **variable** is a labeled box that holds a value so you can use it later.\n\n- `let` makes a box you can change later.\n- `const` makes a box that stays the same. Use `const` by default, and `let` only when it needs to change.\n\nThe `=` sign means \"put this value in the box\". It's not math equals.",
+  example: 'const name = "Mika";\nlet coins = 5;\ncoins = 8;  // changed it\nconsole.log(name, coins);',
+  task: "Make a `const` called `name` with your name. Make a `let` called `score` set to `0`. Then change `score` to `10` and print it.",
+  starter: "", exports: ["name", "score"],
+  tests: [
+    { desc: "name is a const holding a string", fn: 'return (/const\\s+name\\s*=/.test(code) && typeof ex.name === "string") || "Use const name = \\"...\\"";' },
+    { desc: "score starts at 0 with let, ends at 10", fn: 'if (!/let\\s+score\\s*=\\s*0/.test(code)) return "Start with let score = 0"; return ex.score === 10 || "score ended as " + ex.score;' },
+    { desc: "Prints 10", fn: 'return logs.includes("10");' },
+  ] },
+{ id: "types", unit: "u1", title: "Types of values",
+  explain: "Every value has a **type**. The three you'll use most:\n\n- **string**: text, in quotes, like `\"pizza\"`\n- **number**: `42` or `3.14` (no quotes)\n- **boolean**: just `true` or `false`, for yes/no stuff\n\n`\"5\"` and `5` are different. One is text, one is a number. `typeof` tells you which type something is.",
+  example: 'console.log(typeof "hello");  // string\nconsole.log(typeof 99);       // number\nconsole.log(typeof false);    // boolean',
+  task: "Make three variables: `age` (a number), `city` (a string), and `isStudent` (a boolean). Print `typeof` each one, in that order.",
+  starter: "", exports: ["age", "city", "isStudent"],
+  tests: [
+    { desc: "age is a number", fn: 'return typeof ex.age === "number" || "age is a " + typeof ex.age;' },
+    { desc: "city is a string", fn: 'return typeof ex.city === "string" || "city is a " + typeof ex.city;' },
+    { desc: "isStudent is a boolean", fn: 'return typeof ex.isStudent === "boolean" || "isStudent is a " + typeof ex.isStudent + " (no quotes around true/false)";' },
+    { desc: "Prints number, string, boolean", fn: 'return logs.slice(0,3).join(",") === "number,string,boolean" || "You printed: " + logs.join(", ");' },
+  ] },
+{ id: "math", unit: "u1", title: "Math and text",
+  explain: "Math works like you'd expect: `+ - * /`. There's also `%`, the remainder: `7 % 3` is `1`.\n\n`+` on strings glues them together: `\"cat\" + \"dog\"` is `\"catdog\"`.\n\nThe cleaner way to build text is a **template literal**. Use backticks instead of quotes, and drop variables in with `${}`.",
+  example: "const a = 7;\nconst b = 2;\nconsole.log(a * b);   // 14\nconsole.log(a % b);   // 1\nconsole.log(`a is ${a}`);",
+  task: "Make a variable `total` that multiplies `price` by `qty`, and print it. Then print `Total: $60` using a template literal. Don't type 60 by hand.",
+  starter: "const price = 20;\nconst qty = 3;\n", exports: ["total"],
+  tests: [
+    { desc: "total is 60", fn: 'return ex.total === 60 || "total is " + ex.total;' },
+    { desc: "Prints 60", fn: 'return logs.includes("60");' },
+    { desc: "Prints Total: $60 with a template literal", fn: 'if (!code.includes("${")) return "Use a template literal with ${total}"; return logs.includes("Total: $60") || "Close! Check your output text exactly";' },
+  ] },
+/* ---------- Unit 2 ---------- */
+{ id: "compare", unit: "u2", title: "Comparisons",
+  explain: "Comparisons ask a yes/no question and give back a boolean.\n\n- `===` equal, `!==` not equal\n- `>` `<` `>=` `<=`\n\nAlways use `===` (three equals). The two-equals version `==` converts types first, so `5 == \"5\"` is true. That causes sneaky bugs.",
+  example: 'console.log(10 > 3);      // true\nconsole.log(4 === 4);     // true\nconsole.log(5 === "5");   // false: number vs string',
+  task: 'Print the result of three comparisons, in order: is 5 greater than 3? Is `10` equal to the string `"10"` (use `===`)? Is `"a"` not equal to `"b"`?',
+  starter: "",
+  tests: [
+    { desc: "Prints true, false, true", fn: 'return logs.slice(0,3).join(",") === "true,false,true" || "You printed: " + logs.join(", ");' },
+    { desc: "Uses === and !==", fn: 'return (code.includes("===") && code.includes("!==")) || "Use === and !==";' },
+  ] },
+{ id: "ifelse", unit: "u2", title: "If / else",
+  explain: "`if` lets code make decisions. If the condition is true, run this block. Otherwise (`else`), run that one.\n\nChain more options with `else if`. JavaScript checks them top to bottom, runs the **first** one that's true, and skips the rest.",
+  example: 'const battery = 15;\nif (battery < 20) {\n  console.log("charge your phone");\n} else {\n  console.log("you\'re good");\n}',
+  task: "Print `hot` if `temp` is above 25, `nice` if it's 15 or more, otherwise `cold`. We'll test it with a few different temps.",
+  starter: "let temp = 30;\n",
+  tests: [
+    { desc: "temp 30 prints hot", fn: 'const r = rerun("temp", 30)[0]; return r === "hot" || "Printed: " + r;' },
+    { desc: "temp 18 prints nice", fn: 'const r = rerun("temp", 18)[0]; return r === "nice" || "Printed: " + r;' },
+    { desc: "temp 5 prints cold", fn: 'const r = rerun("temp", 5)[0]; return r === "cold" || "Printed: " + r;' },
+  ] },
+{ id: "logic", unit: "u2", title: "And, or, not",
+  explain: "Combine conditions:\n\n- `&&` (and): both must be true\n- `||` (or): at least one is true\n- `!` (not): flips true to false\n\nRead it out loud: \"has a ticket **and** is old enough\".",
+  example: 'const isWeekend = true;\nconst isRaining = false;\nif (isWeekend && !isRaining) {\n  console.log("beach day");\n}',
+  task: "A movie needs a ticket and age 13+. Print `Come in` if both are true, otherwise `Nope`.",
+  starter: "const hasTicket = true;\nconst age = 16;\n",
+  tests: [
+    { desc: "Ticket + age 16 prints Come in", fn: 'const r = rerun("age", 16)[0]; return r === "Come in" || "Printed: " + r;' },
+    { desc: "Age 10 prints Nope", fn: 'const r = rerun("age", 10)[0]; return r === "Nope" || "Printed: " + r;' },
+    { desc: "No ticket prints Nope", fn: 'const r = rerun("hasTicket", false)[0]; return r === "Nope" || "Printed: " + r;' },
+    { desc: "Uses &&", fn: 'return code.includes("&&");' },
+  ] },
+/* ---------- Unit 3 ---------- */
+{ id: "forloop", unit: "u3", title: "For loops",
+  explain: "Loops repeat code so you don't copy-paste. A `for` loop has three parts:\n\n```js\nfor (let i = 0; i < 3; i++) { ... }\n```\n\n1. **start**: `let i = 0`\n2. **keep going while**: `i < 3`\n3. **after each round**: `i++` (add 1)\n\nThat runs 3 times, with `i` being 0, then 1, then 2.",
+  example: 'for (let i = 0; i < 3; i++) {\n  console.log("round", i);\n}',
+  task: "Use a `for` loop to print the numbers 1 through 5, one per line.",
+  starter: "",
+  tests: [
+    { desc: "Prints 1, 2, 3, 4, 5", fn: 'return logs.join(",") === "1,2,3,4,5" || "You printed: " + logs.join(", ");' },
+    { desc: "Uses a for loop", fn: 'return /for\\s*\\(/.test(code);' },
+  ] },
+{ id: "whileloop", unit: "u3", title: "While loops",
+  explain: "A `while` loop keeps going as long as its condition is true. Use it when you don't know ahead of time how many rounds you need.\n\nCareful: if the condition never becomes false, it runs forever. That's an **infinite loop**. Make sure something inside the loop changes.",
+  example: 'let lives = 3;\nwhile (lives > 0) {\n  console.log("lives left:", lives);\n  lives--;  // without this, it never ends\n}',
+  task: "Make a countdown with a `while` loop: print 3, 2, 1, then `Liftoff!`.",
+  starter: "",
+  tests: [
+    { desc: "Prints 3, 2, 1, Liftoff!", fn: 'return logs.join(",") === "3,2,1,Liftoff!" || "You printed: " + logs.join(", ");' },
+    { desc: "Uses a while loop", fn: 'return /while\\s*\\(/.test(code);' },
+  ] },
+{ id: "arrays", unit: "u3", title: "Arrays",
+  explain: "An **array** is a list: `[\"a\", \"b\", \"c\"]`.\n\n- Grab an item by its position, called the **index**. Counting starts at **0**, so `list[0]` is the first item.\n- `list.length` is how many items there are.\n- `list.push(x)` adds to the end.\n\nThe last item is always at `list.length - 1`.",
+  example: 'const songs = ["intro", "banger", "outro"];\nconsole.log(songs[1]);       // banger\nconsole.log(songs.length);   // 3',
+  task: 'Add `"boba"` to the end of `snacks` with `push`. Then print how many snacks there are, the first snack, and the last snack. Get the last one using `length`.',
+  starter: 'const snacks = ["chips", "mango", "pocky"];\n', exports: ["snacks"],
+  tests: [
+    { desc: "snacks ends with boba", fn: 'return (Array.isArray(ex.snacks) && ex.snacks.length === 4 && ex.snacks[3] === "boba") || "snacks is " + JSON.stringify(ex.snacks);' },
+    { desc: "Prints 4, chips, boba", fn: 'return logs.slice(0,3).join(",") === "4,chips,boba" || "You printed: " + logs.join(", ");' },
+    { desc: "Uses length to find the last item", fn: 'return /length\\s*-\\s*1/.test(code) || "Try snacks[snacks.length - 1]";' },
+  ] },
+{ id: "looparrays", unit: "u3", title: "Looping over lists",
+  explain: "Loops and arrays go together. `for...of` walks through each item, no index needed:\n\n```js\nfor (const item of list) { ... }\n```\n\nA super common pattern: start a variable at 0 before the loop, then add to it inside.",
+  example: "const prices = [3, 5, 2];\nlet total = 0;\nfor (const p of prices) {\n  total = total + p;\n}\nconsole.log(total);  // 10",
+  task: "Add up every number in `nums` with a loop, store it in `sum`, and print it.",
+  starter: "const nums = [4, 8, 15, 16, 23, 42];\n", exports: ["sum"],
+  tests: [
+    { desc: "sum is 108", fn: 'return ex.sum === 108 || "sum is " + ex.sum;' },
+    { desc: "Prints the sum", fn: 'return logs.includes("108");' },
+    { desc: "Uses a loop (no typing 108)", fn: 'if (code.includes("108")) return "Let the loop calculate it"; return /for|while/.test(code);' },
+  ] },
+/* ---------- Unit 4 ---------- */
+{ id: "functions", unit: "u4", title: "Functions",
+  explain: "A **function** is a reusable recipe. Write it once, use it anywhere.\n\nThe inputs go in the parentheses. They're called **parameters**. When you *call* the function, you pass in real values.\n\nDefining a function doesn't run it. You have to call it: `greet(\"Sam\")`.",
+  example: 'function cheer(team) {\n  console.log(`Go ${team}!`);\n}\ncheer("Lakers");\ncheer("Warriors");',
+  task: "Write a function `greet(name)` that prints `Hey, NAME!`, like `Hey, Ana!`. Call it twice with two different names.",
+  starter: "", exports: ["greet"],
+  tests: [
+    { desc: "greet is a function", fn: 'return typeof ex.greet === "function";' },
+    { desc: "Called twice with different names", fn: 'const h = logs.filter(l => /^Hey, .+!$/.test(l)); return (h.length >= 2 && new Set(h).size >= 2) || "Printed: " + (logs.join(", ") || "nothing");' },
+  ] },
+{ id: "return", unit: "u4", title: "Return values",
+  explain: "`console.log` shows a value on screen. `return` **hands it back** to whoever called the function, so they can use it.\n\nMost real functions return something. Think of a calculator: you press buttons, it gives you a result.\n\nOnce a function hits `return`, it stops.",
+  example: "function add(a, b) {\n  return a + b;\n}\nconst result = add(2, 3);\nconsole.log(result * 10);  // 50",
+  task: "Write `double(n)` that returns n times 2, and `area(w, h)` that returns width times height. Use `return`, not `console.log`.",
+  starter: "", exports: ["double", "area"],
+  tests: [
+    { desc: "double(4) returns 8", fn: 'if (typeof ex.double !== "function") return "No double function found"; return ex.double(4) === 8 || "Returned " + ex.double(4);' },
+    { desc: "double(-3) returns -6", fn: 'return ex.double(-3) === -6 || "Returned " + ex.double(-3);' },
+    { desc: "area(3, 5) returns 15", fn: 'if (typeof ex.area !== "function") return "No area function found"; return ex.area(3, 5) === 15 || "Returned " + ex.area(3, 5);' },
+  ] },
+{ id: "grade", unit: "u4", title: "Decisions inside functions",
+  explain: "Functions can hold any code: ifs, loops, other variables.\n\n**Scope**: variables made inside a function only exist inside it. Code outside can't see them. That's a good thing, since it keeps names from colliding.\n\nA function can have several `return`s. The first one it reaches wins.",
+  example: 'function sizeOf(n) {\n  if (n > 100) return "big";\n  if (n > 10) return "medium";\n  return "small";\n}\nconsole.log(sizeOf(50));  // medium',
+  task: 'Write `grade(score)` that returns `"A"` for 90+, `"B"` for 80+, `"C"` for 70+, and `"F"` for anything lower.',
+  starter: "", exports: ["grade"],
+  tests: [
+    { desc: "95 and 90 give A", fn: 'if (typeof ex.grade !== "function") return "No grade function found"; return (ex.grade(95) === "A" && ex.grade(90) === "A") || "grade(90) gave " + ex.grade(90);' },
+    { desc: "85 gives B", fn: 'return ex.grade(85) === "B" || "Gave " + ex.grade(85);' },
+    { desc: "72 and 70 give C", fn: 'return (ex.grade(72) === "C" && ex.grade(70) === "C") || "grade(70) gave " + ex.grade(70);' },
+    { desc: "40 gives F", fn: 'return ex.grade(40) === "F" || "Gave " + ex.grade(40);' },
+  ] },
+{ id: "vowels", unit: "u4", title: "Putting it together",
+  explain: "Now combine everything: a function with a loop and an if inside.\n\nStrings work a lot like arrays. You can loop over each letter with `for...of`, and `\"hello\".length` is 5.\n\nHandy tools: `\"aeiou\".includes(\"e\")` checks if a string contains something. `str.toLowerCase()` makes it lowercase.",
+  example: 'function countLetter(word, target) {\n  let count = 0;\n  for (const ch of word) {\n    if (ch === target) count++;\n  }\n  return count;\n}\nconsole.log(countLetter("banana", "a"));  // 3',
+  task: "Write `countVowels(str)` that returns how many vowels (a, e, i, o, u) are in a string. Uppercase vowels count too.",
+  starter: "", exports: ["countVowels"],
+  tests: [
+    { desc: 'countVowels("hello") is 2', fn: 'if (typeof ex.countVowels !== "function") return "No countVowels function found"; return ex.countVowels("hello") === 2 || "Returned " + ex.countVowels("hello");' },
+    { desc: 'countVowels("AEIOU") is 5', fn: 'return ex.countVowels("AEIOU") === 5 || "Returned " + ex.countVowels("AEIOU") + " (uppercase?)";' },
+    { desc: 'countVowels("rhythm") is 0', fn: 'return ex.countVowels("rhythm") === 0 || "Returned " + ex.countVowels("rhythm");' },
+  ] },
+/* ---------- Unit 5 ---------- */
+{ id: "objects", unit: "u5", title: "Objects",
+  explain: "An **object** groups related info under labels, called **keys**:\n\n```js\nconst pet = { name: \"Mochi\", age: 3 };\n```\n\nRead a value with a dot: `pet.name`. Change it the same way: `pet.age = 4`.\n\nArrays are for lists of similar things. Objects describe **one** thing with different properties.",
+  example: 'const user = { name: "Kai", level: 7 };\nconsole.log(user.name);\nuser.level = 8;\nconsole.log(`${user.name} is level ${user.level}`);',
+  task: 'Write `describe(person)` that takes an object like `{ name: "Zo", age: 20 }` and returns `"Zo is 20"`. Also write `birthday(person)` that adds 1 to their age and returns the person.',
+  starter: "", exports: ["describe", "birthday"],
+  tests: [
+    { desc: 'describe returns "Zo is 20"', fn: 'if (typeof ex.describe !== "function") return "No describe function found"; const r = ex.describe({ name: "Zo", age: 20 }); return r === "Zo is 20" || "Returned " + JSON.stringify(r);' },
+    { desc: "birthday adds 1 to age", fn: 'if (typeof ex.birthday !== "function") return "No birthday function found"; const p = { name: "Bo", age: 9 }; const r = ex.birthday(p); return (r && r.age === 10) || "Returned " + JSON.stringify(r);' },
+  ] },
+{ id: "methods", unit: "u5", title: "map and filter",
+  explain: "Arrays come with built-in tools that replace a lot of loops:\n\n- `.map(fn)` makes a new array by changing every item\n- `.filter(fn)` keeps only the items where `fn` returns true\n\nYou usually pass an **arrow function**, a short way to write a function. `n => n * 2` means \"take n, give back n times 2\".",
+  example: "const nums = [1, 2, 3, 4];\nconst tripled = nums.map(n => n * 3);   // [3, 6, 9, 12]\nconst big = nums.filter(n => n > 2);     // [3, 4]\nconsole.log(tripled, big);",
+  task: "Write `doubleAll(arr)` using `.map` and `evensOnly(arr)` using `.filter`. A number is even when `n % 2 === 0`.",
+  starter: "", exports: ["doubleAll", "evensOnly"],
+  tests: [
+    { desc: "doubleAll([1,2,3]) is [2,4,6]", fn: 'if (typeof ex.doubleAll !== "function") return "No doubleAll function found"; const r = ex.doubleAll([1,2,3]); return JSON.stringify(r) === "[2,4,6]" || "Returned " + JSON.stringify(r);' },
+    { desc: "evensOnly([1,2,3,4]) is [2,4]", fn: 'if (typeof ex.evensOnly !== "function") return "No evensOnly function found"; const r = ex.evensOnly([1,2,3,4]); return JSON.stringify(r) === "[2,4]" || "Returned " + JSON.stringify(r);' },
+    { desc: "Uses .map and .filter", fn: 'return (code.includes(".map(") && code.includes(".filter(")) || "Use .map and .filter";' },
+  ] },
+{ id: "realdata", unit: "u5", title: "Lists of objects",
+  explain: "Real apps are mostly **arrays of objects**: users, products, messages. Data from an API usually looks like this.\n\nYou can chain methods, filter first and then map:\n\n```js\nusers.filter(u => u.online).map(u => u.name)\n```\n\nIt reads like a sentence: \"online users, just their names\".",
+  example: 'const orders = [\n  { id: 1, paid: true },\n  { id: 2, paid: false },\n  { id: 3, paid: true },\n];\nconsole.log(orders.filter(o => o.paid).map(o => o.id));  // [1,3]',
+  task: "Write `cheapNames(products, max)` that returns the names of products costing `max` or less.",
+  starter: 'const products = [\n  { name: "hoodie", price: 45 },\n  { name: "socks", price: 8 },\n  { name: "cap", price: 20 },\n  { name: "jacket", price: 120 },\n];\n\n', exports: ["cheapNames"],
+  tests: [
+    { desc: 'cheapNames(products, 20) is ["socks","cap"]', fn: 'if (typeof ex.cheapNames !== "function") return "No cheapNames function found"; const p = [{name:"hoodie",price:45},{name:"socks",price:8},{name:"cap",price:20},{name:"jacket",price:120}]; const r = ex.cheapNames(p, 20); return JSON.stringify(r) === \'["socks","cap"]\' || "Returned " + JSON.stringify(r);' },
+    { desc: "Works with any list", fn: 'const r = ex.cheapNames([{name:"a",price:1},{name:"b",price:99}], 50); return JSON.stringify(r) === \'["a"]\' || "With a different list it returned " + JSON.stringify(r);' },
+  ] },
+/* ---------- Unit 6 ---------- */
+{ id: "debugging", unit: "u6", title: "Reading errors",
+  explain: "Bugs are normal. Pros just read errors faster. An error tells you **what** broke and **which line**.\n\n- **ReferenceError**: you used a name that doesn't exist (a typo, or never created)\n- **TypeError**: you did something to the wrong kind of value, like reading `.price` of `undefined`\n- **SyntaxError**: the code's grammar is off, like a missing `)`\n\nFix one error, run again, repeat. Use `console.log` to check what a variable really is.",
+  example: 'const user = { name: "Rin" };\nconsole.log(user.name);   // works\nconsole.log(usr.name);    // ReferenceError: usr is not defined',
+  task: "This function should add up item prices, but it has 3 bugs. Run it, read each error, and fix them one at a time.",
+  starter: "function totalPrice(items) {\n  let total = 0;\n  for (let i = 0; i <= items.length; i++) {\n    total += item[i].price;\n  }\n  return totl;\n}\n\nconsole.log(totalPrice([{ price: 2 }, { price: 3 }]));\n", exports: ["totalPrice"],
+  tests: [
+    { desc: "totalPrice of 2 + 3 is 5", fn: 'if (typeof ex.totalPrice !== "function") return "No totalPrice function found"; return ex.totalPrice([{price:2},{price:3}]) === 5;' },
+    { desc: "Empty list gives 0", fn: 'return ex.totalPrice([]) === 0;' },
+  ] },
+{ id: "breakdown", unit: "u6", title: "Breaking problems down",
+  explain: "Big problems get easy when you split them up. Before coding, write the steps in plain words. This is called **pseudocode**:\n\n```\n// 1. make it lowercase\n// 2. remove spaces\n// 3. reverse it\n// 4. compare with the cleaned original\n```\n\nThen turn each line into code. Useful tools: `str.split(\"\")` turns a string into an array of letters, `arr.reverse()` flips it, `arr.join(\"\")` glues it back, and `str.replaceAll(\" \", \"\")` removes spaces.",
+  example: 'const word = "Hey";\nconst flipped = word.split("").reverse().join("");\nconsole.log(flipped);  // yeH',
+  task: 'Write `isPalindrome(str)` that returns true if it reads the same forwards and backwards, ignoring case and spaces. `"Race car"` should be true.',
+  starter: "function isPalindrome(str) {\n  // 1.\n  // 2.\n  // 3.\n  // 4.\n}\n", exports: ["isPalindrome"],
+  tests: [
+    { desc: '"racecar" is true', fn: 'return ex.isPalindrome("racecar") === true;' },
+    { desc: '"Race car" is true (case + spaces)', fn: 'return ex.isPalindrome("Race car") === true;' },
+    { desc: '"hello" is false', fn: 'return ex.isPalindrome("hello") === false;' },
+  ] },
+{ id: "bigo", unit: "u6", title: "Fast vs slow code",
+  explain: "Code that works isn't always fast. **Big-O** is a rough way to say how much slower code gets as the input grows.\n\n- One loop over n items is **O(n)**. 1,000 items means about 1,000 steps.\n- A loop inside a loop is **O(n²)**. 1,000 items means about 1,000,000 steps.\n\nA `Set` is a collection that remembers what it's seen and checks in one step: `seen.has(x)` and `seen.add(x)`.",
+  example: "const seen = new Set();\nseen.add(\"a\");\nconsole.log(seen.has(\"a\"));  // true\nconsole.log(seen.has(\"b\"));  // false",
+  task: "Write `hasDuplicate(arr)` that returns true if any value appears more than once. Bonus: use one loop and a Set so it stays fast on huge lists.",
+  starter: "", exports: ["hasDuplicate"],
+  tests: [
+    { desc: "[1,2,3,1] is true", fn: 'if (typeof ex.hasDuplicate !== "function") return "No hasDuplicate function found"; return ex.hasDuplicate([1,2,3,1]) === true;' },
+    { desc: "[1,2,3] is false", fn: 'return ex.hasDuplicate([1,2,3]) === false;' },
+    { desc: "[] is false", fn: 'return ex.hasDuplicate([]) === false;' },
+    { desc: "Fast on 30,000 items", optional: true, fn: 'const big = Array.from({length: 30000}, (_, i) => i); const t = Date.now(); ex.hasDuplicate(big); const ms = Date.now() - t; return ms < 150 || "Took " + ms + "ms. Try a Set.";' },
+  ] },
+/* ---------- Unit 7 ---------- */
+{ id: "async", unit: "u7", title: "Waiting for things",
+  explain: "Some things take time, like loading data from a server. JavaScript doesn't freeze while it waits. It gets a **Promise**: an IOU that says \"the value is coming\".\n\nInside an `async` function, `await` pauses until the promise is done and hands you the value:\n\n```js\nasync function load() {\n  const data = await getData();\n  return data;\n}\n```\n\nThis is how apps talk to APIs.",
+  example: 'const wait = ms => new Promise(done => setTimeout(done, ms));\n\nasync function demo() {\n  console.log("loading...");\n  await wait(300);\n  console.log("done!");\n}\ndemo();',
+  task: 'Write `async function getUserName(fetchUser)`. It should `await fetchUser()`, which gives back an object like `{ name: "ana" }`, and return the name in UPPERCASE.',
+  starter: "", exports: ["getUserName"],
+  tests: [
+    { desc: 'Returns "ANA" for { name: "ana" }', fn: 'if (typeof ex.getUserName !== "function") return "No getUserName function found"; const r = await ex.getUserName(async () => ({ name: "ana" })); return r === "ANA" || "Returned " + JSON.stringify(r);' },
+    { desc: "Actually awaits a slow fetch", fn: 'const slow = () => new Promise(d => setTimeout(() => d({ name: "lu" }), 40)); const r = await ex.getUserName(slow); return r === "LU" || "Returned " + JSON.stringify(r) + ". Did you await it?";' },
+  ] },
+{ id: "web", unit: "u7", title: "How the web works", type: "quiz",
+  explain: "Every app you've vibecoded runs on this.\n\n- Your browser is the **client**. It asks a **server** for stuff.\n- They talk using **HTTP** requests: \"GET me this page\", \"POST this new message\".\n- An **API** is the list of requests a server accepts.\n- Data usually travels as **JSON**, text that looks just like a JS object.\n- Every response has a **status code**: 200 means OK, 404 means not found, 500 means the server broke.",
+  questions: [
+    { q: "You open a website. What's actually happening?", options: ["Your browser asks a server for files and data", "The site is already stored on your laptop", "The site is emailed to your browser"], answer: 0, why: "The browser (client) sends a request, the server sends back HTML, CSS, JS and data." },
+    { q: "What's an API?", options: ["A programming language", "The set of requests a program accepts from other programs", "A type of database"], answer: 1, why: "Think of it as a restaurant menu: here's what you can order, and here's how to ask." },
+    { q: "Your app gets a 404. What does that mean?", options: ["The server crashed", "Success", "The thing you asked for wasn't found"], answer: 2, why: "4xx means the request had a problem (like a wrong URL). 5xx means the server broke." },
+    { q: "Which request would you use to create a new post?", options: ["GET", "POST", "DELETE"], answer: 1, why: "GET reads data. POST sends new data. DELETE removes it." },
+    { q: 'What is this? {"name": "Ana", "age": 20}', options: ["JSON", "HTML", "SQL"], answer: 0, why: "JSON is how most APIs send data. It maps straight onto JS objects." },
+  ] },
+{ id: "tools", unit: "u7", title: "Git and your tools", type: "quiz",
+  explain: "The tools every engineer uses daily:\n\n- **Terminal**: type commands instead of clicking.\n- **Git**: save points for your code. Each **commit** is a snapshot with a message.\n- **Branch**: a separate copy to work on without breaking the main version.\n- **Pull request**: \"here's my branch, please review and merge it\".\n- **npm packages**: code other people wrote that you install and use.\n- **.env files**: where secrets like API keys live, never committed to git.",
+  questions: [
+    { q: "What does a git commit do?", options: ["Uploads your site to the internet", "Saves a snapshot of your code with a message", "Deletes old files"], answer: 1, why: "Commits are save points. You can always go back to one." },
+    { q: "Why work on a branch?", options: ["It runs faster", "So your changes don't break the main version while you work", "Git requires one branch per file"], answer: 1, why: "When the branch works, you merge it in, usually through a pull request." },
+    { q: "Where should your OpenAI or Stripe API key go?", options: ["Right in your frontend code", "In a .env file that isn't committed", "In the README"], answer: 1, why: "Anything in frontend code or git history can be found. Bots scan GitHub for leaked keys all day." },
+    { q: "What does npm install do?", options: ["Downloads the packages listed in package.json", "Installs Node on your computer", "Publishes your app"], answer: 0, why: "It reads package.json and pulls each dependency into node_modules." },
+    { q: "Your teammate opens a pull request. What's it for?", options: ["Asking others to review and merge their changes", "Downloading the latest code", "Reporting a bug"], answer: 0, why: "PRs are where code review happens before changes go into main." },
+  ] },
+{ id: "testing", unit: "u7", title: "Testing your code",
+  explain: "How do you know code works? You **test** it: run it with known inputs and check the output is what you expect.\n\nReal projects have hundreds of tests that run automatically. When you (or AI) change something and a test fails, you know right away that something broke.\n\nA test is basically: if actual equals expected, PASS, else FAIL.",
+  example: 'const actual = 2 + 2;\nconst expected = 4;\nconsole.log(actual === expected ? "PASS" : "FAIL");',
+  task: "Write `assertEqual(actual, expected, label)` that prints `PASS label`, or `FAIL label: expected X, got Y`. Then use it on `capitalize` with at least 3 cases. One of them should catch its bug.",
+  starter: '// someone else wrote this. is it right?\nfunction capitalize(word) {\n  return word[0].toUpperCase() + word.slice(2);\n}\n\nfunction assertEqual(actual, expected, label) {\n  // your code\n}\n\n// your test cases:\n', exports: ["assertEqual"],
+  tests: [
+    { desc: "Prints PASS label when equal", fn: 'if (typeof ex.assertEqual !== "function") return "No assertEqual function found"; const n = logs.length; ex.assertEqual(2, 2, "two"); return logs[n] === "PASS two" || "Printed: " + logs[n];' },
+    { desc: "Prints FAIL label: expected X, got Y", fn: 'const n = logs.length; ex.assertEqual(1, 2, "math"); return logs[n] === "FAIL math: expected 2, got 1" || "Printed: " + logs[n];' },
+    { desc: "3+ test cases, at least one FAIL", fn: 'const own = logs.filter(l => /^(PASS|FAIL) /.test(l)); if (own.length < 3) return "Write at least 3 assertEqual(...) calls"; return own.some(l => l.startsWith("FAIL")) || "None of your tests caught the bug yet";' },
+  ] },
+{ id: "aicode", unit: "u7", title: "Checking AI code",
+  explain: "AI writes code that *looks* right. Your job as an engineer is to check it. Common AI slip-ups:\n\n- **Edge cases**: empty lists, zero, missing values\n- **Off-by-one**: `<=` vs `<`, starting at 1 instead of 0\n- Confident code that solves a slightly different problem\n\nRead it line by line and ask: what happens if the input is empty? Huge? Weird?",
+  example: "// AI said: \"returns the biggest number\"\nfunction max(nums) {\n  let best = 0;   // bug: what if every number is negative?\n  for (const n of nums) if (n > best) best = n;\n  return best;\n}\nconsole.log(max([-5, -2, -9]));  // 0 ?!",
+  task: "An AI wrote these two functions and both are buggy. `average([])` should return 0, `average([2, 4])` should return 3, and `lastN([1,2,3,4], 2)` should return `[3, 4]`. Fix them.",
+  starter: "// average of a list of numbers\nfunction average(nums) {\n  let sum = 0;\n  for (let i = 1; i < nums.length; i++) {\n    sum += nums[i];\n  }\n  return sum / nums.length;\n}\n\n// last n items of an array\nfunction lastN(arr, n) {\n  return arr.slice(arr.length - n - 1);\n}\n", exports: ["average", "lastN"],
+  tests: [
+    { desc: "average([2, 4]) is 3", fn: 'return ex.average([2, 4]) === 3 || "Returned " + ex.average([2, 4]);' },
+    { desc: "average([]) is 0", fn: 'return ex.average([]) === 0 || "Returned " + ex.average([]);' },
+    { desc: "lastN([1,2,3,4], 2) is [3,4]", fn: 'const r = ex.lastN([1,2,3,4], 2); return JSON.stringify(r) === "[3,4]" || "Returned " + JSON.stringify(r);' },
+  ] },
+/* ---------- Unit 8: the tech world ---------- */
+{ id: "stack", unit: "u8", title: "Frontend, backend, full stack", type: "quiz",
+  explain: "Every app has two halves:\n\n- **Frontend**: what runs in the browser or phone. Buttons, pages, layout. Built with HTML, CSS, JS, usually a framework like **React**, Vue or Svelte.\n- **Backend**: what runs on a server. Logins, saving data, payments, talking to the database. Built with Node, Python, Go, Java and more.\n\n**Full stack** means you work on both. **Next.js** blurs the line by running React on the server too.",
+  questions: [
+    { q: "Where should the code that checks a user's password run?", options: ["Frontend, so it's fast", "Backend, where users can't see or change it", "Either, it doesn't matter"], answer: 1, why: "Anything in the frontend can be read and edited by the user. Trust decisions belong on the server." },
+    { q: "What is React?", options: ["A backend language", "A frontend library for building UIs from components", "A database"], answer: 1, why: "React lets you build a UI from reusable pieces called components." },
+    { q: "Your app's 'Save' button sends data to /api/notes. Which half handles /api/notes?", options: ["Backend", "Frontend", "The browser itself"], answer: 0, why: "The frontend sends the request. The backend receives it and saves the note." },
+    { q: "What does 'full stack' mean?", options: ["You know every language", "You work on both frontend and backend", "You manage servers"], answer: 1, why: "It's about covering both halves of an app, not knowing everything." },
+  ] },
+{ id: "databases", unit: "u8", title: "Databases", type: "quiz",
+  explain: "A **database** stores your app's data so it survives restarts.\n\n- **SQL** databases (Postgres, MySQL) store data in **tables** with rows and columns, like strict spreadsheets. You ask questions with SQL: `SELECT * FROM users WHERE age > 18`.\n- **NoSQL** databases (MongoDB, Firebase) store flexible JSON-like documents.\n\nAn **index** is like a book's index: it makes lookups fast. **Supabase** is hosted Postgres with extras.",
+  questions: [
+    { q: "What does this do? SELECT name FROM users WHERE city = 'Manila'", options: ["Deletes users from Manila", "Gets the names of users in Manila", "Adds a user named Manila"], answer: 1, why: "SELECT reads, FROM picks the table, WHERE filters rows." },
+    { q: "Your users table has 10 million rows and searching by email is slow. What helps most?", options: ["A bigger font", "An index on the email column", "Switching to NoSQL"], answer: 1, why: "An index lets the database jump to the row instead of scanning all 10 million." },
+    { q: "What's the main difference between SQL and NoSQL?", options: ["SQL is newer", "SQL uses structured tables, NoSQL uses flexible documents", "NoSQL can't store text"], answer: 1, why: "SQL enforces structure and relationships. NoSQL trades that for flexibility." },
+    { q: "Supabase is…", options: ["A frontend framework", "Hosted Postgres with auth and APIs built in", "A cloud provider like AWS"], answer: 1, why: "It's a popular way to get a real SQL database without running servers yourself." },
+  ] },
+{ id: "cloud", unit: "u8", title: "Cloud and AWS", type: "quiz",
+  explain: "**The cloud** is renting someone else's computers instead of buying your own. **AWS** (Amazon) is the biggest. Google Cloud and Azure are the others.\n\nAWS services you'll hear about most:\n\n- **EC2**: a virtual computer you rent\n- **S3**: file storage (images, uploads, backups)\n- **Lambda**: run a function without managing a server (\"serverless\")\n- **RDS**: a managed SQL database\n- **IAM**: who is allowed to do what\n\n**Vercel** and Netlify sit on top of clouds and make deploying easy.",
+  questions: [
+    { q: "Your app lets users upload profile pictures. Which AWS service stores them?", options: ["S3", "Lambda", "IAM"], answer: 0, why: "S3 is object storage: files, images, videos, backups." },
+    { q: "What does 'serverless' (like AWS Lambda) actually mean?", options: ["There are no servers at all", "Servers exist, but you don't manage them. You just upload a function", "It only runs offline"], answer: 1, why: "AWS runs the servers. You pay per function call." },
+    { q: "What is IAM for?", options: ["Sending email", "Controlling who and what can access your AWS stuff", "Monitoring speed"], answer: 1, why: "IAM is permissions. Bad IAM settings are behind a lot of real data leaks." },
+    { q: "What's an EC2 instance?", options: ["A virtual computer you rent by the hour", "A type of database", "A domain name"], answer: 0, why: "It's a full machine in Amazon's data center that you control." },
+    { q: "Why do companies use the cloud instead of their own servers?", options: ["It's always cheaper", "They can scale up or down fast without buying hardware", "It's required by law"], answer: 1, why: "Need 100 servers for Black Friday? Rent them for a day, then give them back." },
+  ] },
+{ id: "deploy", unit: "u8", title: "Docker and shipping code", type: "quiz",
+  explain: "Getting code from your laptop to real users:\n\n- **Docker** packs your app plus everything it needs into a **container**, so it runs the same everywhere. No more \"works on my machine\".\n- **CI/CD** is a robot pipeline. On every push it runs your tests (**CI**, continuous integration) and deploys if they pass (**CD**, continuous deployment). GitHub Actions is a common one.\n- Teams use **environments**: dev (your laptop), **staging** (a test copy), **production** (real users).\n- **Kubernetes** runs and manages lots of containers at once.",
+  questions: [
+    { q: "What problem does Docker solve?", options: ["Makes code run faster", "'It works on my machine' but not on others", "Writes tests for you"], answer: 1, why: "A container bundles the app with its exact environment, so it behaves the same everywhere." },
+    { q: "You push code and GitHub automatically runs tests. That's…", options: ["CI", "SQL", "DNS"], answer: 0, why: "Continuous integration: every change gets checked automatically." },
+    { q: "Where should you test a risky change before real users see it?", options: ["Production", "Staging", "Nowhere, just ship it"], answer: 1, why: "Staging is a copy of production for catching problems safely." },
+    { q: "Kubernetes is mainly used to…", options: ["Manage and scale many containers", "Design UIs", "Write SQL"], answer: 0, why: "It restarts crashed containers, spreads load, and scales up when traffic spikes." },
+  ] },
+{ id: "agile", unit: "u8", title: "Jira and how teams work", type: "quiz",
+  explain: "At a real job, you won't just get told \"build an app\". Work is broken into **tickets**.\n\n- **Jira** (or Linear) is where tickets live. Each one is a task, bug, or **user story** (\"As a user, I want to reset my password\").\n- **Agile** means building in small chunks and adjusting often.\n- **Scrum** is a style of Agile: work in 1-2 week **sprints**, with a daily **standup** (what I did, what I'm doing, what's blocking me).\n- **Story points** estimate effort, not hours.\n- The **backlog** is the to-do list of future tickets. **Kanban** is a board: To do → In progress → Done.",
+  questions: [
+    { q: "What's a sprint?", options: ["A fixed 1-2 week chunk of work", "Coding as fast as possible", "A deploy"], answer: 0, why: "The team picks tickets at the start and aims to finish them by the end." },
+    { q: "In standup, you should mainly say…", options: ["Your whole code in detail", "What you did, what's next, and what's blocking you", "Nothing, just listen"], answer: 1, why: "It's a quick sync, usually 15 minutes. Blockers are the most important part." },
+    { q: "'As a shopper, I want to save items for later.' This is a…", options: ["Bug report", "User story", "SQL query"], answer: 1, why: "User stories describe what someone needs and why, not how to build it." },
+    { q: "Story points measure…", options: ["Hours exactly", "Relative effort and complexity", "Lines of code"], answer: 1, why: "A 5-pointer is roughly more than twice as hard as a 2-pointer, not 5 hours." },
+    { q: "Where do future tickets wait before being picked up?", options: ["The backlog", "Production", "The sprint review"], answer: 0, why: "The backlog is prioritized, and the top items go into the next sprint." },
+  ] },
+{ id: "security", unit: "u8", title: "Security basics", type: "quiz",
+  explain: "Vibecoded apps get hacked a lot. The basics:\n\n- **Authentication** = who are you (login). **Authorization** = what you're allowed to do.\n- Never store passwords as plain text. **Hash** them (bcrypt), a one-way scramble.\n- **HTTPS** encrypts traffic between browser and server.\n- **SQL injection**: if you glue user input straight into a SQL query, they can run their own SQL. Use parameterized queries.\n- Never trust input from the user. Check it on the backend.",
+  questions: [
+    { q: "A logged-in user changes the URL from /orders/12 to /orders/13 and sees someone else's order. What failed?", options: ["Authentication", "Authorization", "HTTPS"], answer: 1, why: "They're logged in (authenticated), but the server never checked they own order 13." },
+    { q: "How should passwords be stored?", options: ["Plain text, so you can email them back", "Hashed with something like bcrypt", "In localStorage"], answer: 1, why: "Hashing means even if the database leaks, the passwords aren't readable." },
+    { q: "Code builds a query like: \"SELECT * FROM users WHERE name = '\" + input + \"'\". The danger is…", options: ["SQL injection", "It's slow", "Nothing"], answer: 0, why: "Someone types ' OR '1'='1 and gets every user. Use parameterized queries." },
+    { q: "Your frontend checks that a price is positive. Is that enough?", options: ["Yes", "No, the backend must check too, since anyone can bypass the frontend", "Only on mobile"], answer: 1, why: "Users can send any request they want with tools like curl. The server is the real gate." },
+  ] },
+{ id: "sysdesign", unit: "u8", title: "System design 101", type: "quiz",
+  explain: "What happens when your app gets a million users?\n\n- **Vertical scaling**: a bigger server. **Horizontal scaling**: more servers.\n- A **load balancer** spreads traffic across those servers.\n- A **cache** (like **Redis**) keeps frequent answers in fast memory so you don't hit the database every time.\n- A **CDN** stores files (images, JS) on servers around the world, close to users.\n- A **queue** (like SQS or Kafka) holds slow jobs, like sending emails, to process in the background.",
+  questions: [
+    { q: "Your homepage runs the same slow database query for every visitor. Quick fix?", options: ["Cache the result in Redis", "Add more CSS", "Delete the database"], answer: 0, why: "Compute it once, serve it from memory to everyone for a while." },
+    { q: "What does a load balancer do?", options: ["Spreads incoming requests across multiple servers", "Balances your CSS", "Backs up the database"], answer: 0, why: "It's the traffic cop in front of your servers." },
+    { q: "Users in Japan say your images load slowly. Your server is in the US. Fix?", options: ["A CDN", "A bigger database", "More tests"], answer: 0, why: "A CDN caches files near users, so Japan gets them from a nearby server." },
+    { q: "Signing up should feel instant, but sending the welcome email takes 3 seconds. What do you do?", options: ["Make the user wait", "Put the email job in a queue and send it in the background", "Don't send emails"], answer: 1, why: "Queues let slow work happen later without blocking the user." },
+  ] },
+{ id: "aistack", unit: "u8", title: "AI in the stack", type: "quiz",
+  explain: "Since you've been building with AI, know how it works under the hood:\n\n- An **LLM** (like Claude) predicts text. Apps call it through an **API** and pay per **token** (roughly a chunk of a word).\n- The **context window** is how much text it can see at once.\n- **RAG** (retrieval-augmented generation): search your own docs first, then paste the relevant bits into the prompt so the AI answers from real data.\n- **Agents** are LLMs that can use tools (run code, search, call APIs) in a loop.\n- AI output can be wrong with full confidence. Check it.",
+  questions: [
+    { q: "Your chatbot needs to answer questions about your company's 500-page handbook. Best approach?", options: ["Hope the AI already knows it", "RAG: find the relevant pages and include them in the prompt", "Paste all 500 pages every time"], answer: 1, why: "RAG grabs just what's relevant, which is cheaper and more accurate." },
+    { q: "LLM APIs usually charge by…", options: ["Tokens", "Minutes", "Number of users"], answer: 0, why: "You pay for input tokens (your prompt) and output tokens (the reply)." },
+    { q: "Where should your Claude API key live in a web app?", options: ["In the frontend JS", "On your backend, in an environment variable", "In the HTML"], answer: 1, why: "A key in the frontend can be copied by anyone, who then runs up your bill." },
+    { q: "What makes something an 'agent'?", options: ["It has a cute name", "It can call tools and take multiple steps on its own", "It runs offline"], answer: 1, why: "An agent loops: think, use a tool, look at the result, decide the next step." },
+  ] },
+];
+const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
+
+/* ---------------------------------------------------------------
+   State + saving
+---------------------------------------------------------------- */
+const LS_KEY = "groundup-v1";
+let state = { profile: null, done: {}, attempts: {}, code: {}, hints: {}, current: "hello", xp: 0, custom: [], quiz: {} };
+try { const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (saved) state = Object.assign(state, saved); } catch (e) {}
+
+let docRef = null, saving = false, dirty = false, saveTimer = null;
+function setSaveState(text, pending) {
+  const el = document.getElementById("saveState");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("pending", !!pending);
+}
+const savedLabel = () => docRef ? "Saved to your account" : "Saved in this browser";
+function scheduleSave() {
+  dirty = true;
+  setSaveState("Saving…", true);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 1200);
+}
+async function flushSave() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!docRef) { dirty = false; setSaveState(savedLabel()); return; }
+  if (saving) { scheduleSave(); return; }
+  saving = true; dirty = false;
+  let ok = true;
+  try { await docRef.set(JSON.parse(JSON.stringify(state))); } catch (e) { ok = false; }
+  saving = false;
+  if (dirty) scheduleSave();
+  else setSaveState(ok ? savedLabel() : "Saved in this browser only", !ok);
+}
+async function initStore() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.collection("data/users/" + id).doc("progress");
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))]);
+    docRef = ref;
+    setSaveState(savedLabel());
+    if (snap.exists) {
+      const remote = snap.data() || {};
+      const localCount = Object.keys(state.done).length;
+      const remoteCount = Object.keys(remote.done || {}).length;
+      if (remoteCount >= localCount) { state = Object.assign(state, remote); renderAll(); }
+      else scheduleSave();
+    } else scheduleSave();
+  } catch (e) {}
+}
+
+/* ---------------------------------------------------------------
+   Code runner: Web Worker, then main thread, then Claude
+---------------------------------------------------------------- */
+async function coreRun(data) {
+  const code = data.code, exportsList = data.exportsList || [], tests = data.tests || [];
+  const fmt = v => {
+    if (typeof v === "string") return v;
+    if (v === undefined) return "undefined";
+    if (typeof v === "function") return "[Function " + (v.name || "anonymous") + "]";
+    if (v instanceof Set) return "Set(" + JSON.stringify([...v]) + ")";
+    try { const s = JSON.stringify(v); return s === undefined ? String(v) : s; } catch (e) { return String(v); }
+  };
+  const logs = [];
+  const mk = () => (...a) => { if (logs.length < 500) logs.push(a.map(fmt).join(" ")); };
+  const con = { log: mk(), info: mk(), warn: mk(), error: mk() };
+  const lineOf = err => { const m = String((err && err.stack) || "").match(/<anonymous>:(\d+):(\d+)/); return m ? Math.max(1, Number(m[1]) - 2) : null; };
+  const build = (src, names) => {
+    const ret = names && names.length ? "\n;return {" + names.map(n => JSON.stringify(n) + ": typeof " + n + ' !== "undefined" ? ' + n + " : undefined").join(",") + "};" : "";
+    return new Function("console", src + ret);
+  };
+  let ex = {}, error = null;
+  try { ex = build(code, exportsList)(con) || {}; }
+  catch (err) {
+    if (err instanceof EvalError || /unsafe-eval|Content Security/i.test(String(err && err.message))) return { evalBlocked: true };
+    error = { name: err && err.name || "Error", message: err && err.message || String(err), line: lineOf(err) };
+  }
+  await new Promise(r => setTimeout(r, data.wait || 60));
+  const shown = logs.slice();
+  const rerun = (name, value) => {
+    const out = [];
+    const src = code.replace(new RegExp("(let|const|var)\\s+" + name + "\\s*=\\s*[^;\\n]+"), "let " + name + " = " + JSON.stringify(value));
+    const c = { log: (...a) => out.push(a.map(fmt).join(" ")) };
+    c.info = c.warn = c.error = c.log;
+    build(src)(c);
+    return out;
+  };
+  const results = [];
+  if (!error) {
+    const AF = Object.getPrototypeOf(async function () {}).constructor;
+    for (const t of tests) {
+      try {
+        const r = await new AF("logs", "ex", "code", "rerun", t.fn)(logs, ex, code, rerun);
+        results.push({ ok: r === true, msg: typeof r === "string" ? r : "" });
+      } catch (err) { results.push({ ok: false, msg: (err && err.name) + ": " + (err && err.message) }); }
+    }
+  }
+  return { logs: shown, error, results };
+}
+
+let runMode = "worker";
+const WORKER_URL = (() => {
+  try { return URL.createObjectURL(new Blob([coreRun.toString() + "\nself.onmessage = async e => self.postMessage(await coreRun(e.data));"], { type: "text/javascript" })); }
+  catch (e) { return null; }
+})();
+
+function runInWorker(payload) {
+  return new Promise((resolve, reject) => {
+    let w;
+    try { w = new Worker(WORKER_URL); } catch (e) { reject({ code: "noworker" }); return; }
+    const timer = setTimeout(() => { w.terminate(); resolve({ logs: [], results: [], error: { name: "Timeout", message: "Your code ran for over 5 seconds, so it was stopped. That's usually an infinite loop: a loop whose condition never becomes false.", line: null } }); }, 5000);
+    w.onmessage = e => { clearTimeout(timer); w.terminate(); resolve(e.data); };
+    w.onerror = e => { clearTimeout(timer); w.terminate(); e.preventDefault && e.preventDefault(); reject({ code: "noworker", message: e.message }); };
+    w.postMessage(payload);
+  });
+}
+
+async function runCode(code, lesson) {
+  const payload = { code, exportsList: (lesson && lesson.exports) || [], tests: ((lesson && lesson.tests) || []).map(t => ({ fn: t.fn })) };
+  if (runMode === "worker" && WORKER_URL) {
+    try {
+      const r = await runInWorker(payload);
+      if (!r.evalBlocked) return r;
+      runMode = "ai";
+    } catch (e) { runMode = "main"; }
+  }
+  if (runMode === "main") {
+    try { const r = await coreRun(payload); if (!r.evalBlocked) return r; } catch (e) {}
+    runMode = "ai";
+  }
+  return aiRun(code, lesson);
+}
+
+async function aiRun(code, lesson) {
+  const s = await getSample();
+  if (!s) return { logs: [], results: [], error: { name: "Unavailable", message: "This browser blocked running code, and the Claude fallback isn't available here.", line: null } };
+  const checks = ((lesson && lesson.tests) || []).map((t, i) => (i + 1) + ". " + t.desc).join("\n");
+  const prompt = "Act as a precise JavaScript engine. Mentally execute this code exactly as Node.js would. Then evaluate each check against it.\n\nCODE:\n```js\n" + code + "\n```\n\nCHECKS:\n" + (checks || "(none)") +
+    "\n\nReturn ONLY JSON: {\"logs\": [each console.log line as a string, JSON-style for arrays/objects], \"error\": null or {\"name\": string, \"message\": string, \"line\": number or null}, \"results\": [{\"ok\": boolean, \"msg\": short reason if not ok}] one per check}";
+  try { const r = await s.json(prompt, { modelTier: "default" }); r.byClaude = true; r.logs = r.logs || []; r.results = r.results || []; return r; }
+  catch (e) { return { logs: [], results: [], error: { name: "Unavailable", message: "Couldn't reach Claude to run this. Try again in a moment.", line: null } }; }
+}
+
+/* ---------------------------------------------------------------
+   Claude (sample) helpers
+---------------------------------------------------------------- */
+let samplePromise = null;
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+function getSample() {
+  if (!samplePromise) {
+    if (IN_CLAUDE) samplePromise = window.claude.use("sample").catch(() => null);
+    else if (location.protocol.startsWith("http")) {
+      samplePromise = fetch("/api/status").then(r => r.json()).then(s => s.ai ? makeLocalSample() : null).catch(() => null);
+    } else samplePromise = Promise.resolve(null);
+  }
+  return samplePromise;
+}
+
+/* Localhost mode: the local server (server.js) holds the API key and streams Claude's reply back as plain text. */
+function makeLocalSample() {
+  async function call(input, opts) {
+    opts = opts || {};
+    const messages = typeof input === "string" ? [{ role: "user", content: input }] : input;
+    let res;
+    try {
+      res = await fetch("/api/claude", {
+        method: "POST",
+        signal: opts.signal,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages, effort: opts.effort || "low" }),
+      });
+    } catch (e) { throw { code: "network", message: "Couldn't reach the local server. Is it still running?" }; }
+    if (!res.ok) {
+      let err = {};
+      try { err = await res.json(); } catch (e) {}
+      throw { code: err.code || "api_error", message: err.message || "Server error " + res.status };
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let text = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const delta = dec.decode(value, { stream: true });
+      text += delta;
+      if (opts.onText) opts.onText({ text, delta });
+    }
+    return { text, truncated: false };
+  }
+  const s = async (input, opts) => call(input, opts);
+  s.json = async (input, opts) => {
+    const r = await call(input + "\n\nRespond with only the JSON object. No code fences, no extra text.", Object.assign({ effort: "medium" }, opts || {}, { onText: null }));
+    const t = r.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    try { return JSON.parse(a >= 0 ? t.slice(a, b + 1) : t); } catch (e) { throw { code: "invalid_json", message: "Bad JSON from Claude", text: r.text }; }
+  };
+  return s;
+}
+let aiAvailable = null; // null = unknown
+
+const LEVEL_TEXT = { new: "has basically never coded", vibe: "has been vibecoding (letting AI write code) and can kind of read code but doesn't really get the fundamentals", rusty: "learned some coding before but is rusty" };
+const PACE_TEXT = { chill: "chill: smaller steps, more encouragement, extra analogies", steady: "steady: normal pace", fast: "speedrun: terse, skip obvious stuff, push them" };
+
+function profileLine() {
+  const p = state.profile || { level: "vibe", pace: "steady" };
+  return "The learner " + LEVEL_TEXT[p.level] + ". Pace: " + PACE_TEXT[p.pace] + ".";
+}
+
+/* ---------------------------------------------------------------
+   Tiny markdown
+---------------------------------------------------------------- */
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + codes[i] + "</code>");
+}
+function md(src) {
+  const parts = String(src || "").split(/```[a-zA-Z]*\n?/);
+  return parts.map((p, i) => {
+    if (i % 2) return '<pre class="cb"><code>' + esc(p.replace(/\n$/, "")) + "</code></pre>";
+    return p.split(/\n{2,}/).map(block => {
+      block = block.replace(/^\n+|\n+$/g, "");
+      if (!block.trim()) return "";
+      const lines = block.split("\n");
+      if (lines.every(l => /^\s*[-*] /.test(l))) return "<ul>" + lines.map(l => "<li>" + inline(esc(l.replace(/^\s*[-*] /, ""))) + "</li>").join("") + "</ul>";
+      if (lines.every(l => /^\s*\d+\. /.test(l))) return "<ol>" + lines.map(l => "<li>" + inline(esc(l.replace(/^\s*\d+\. /, ""))) + "</li>").join("") + "</ol>";
+      return "<p>" + lines.map(l => inline(esc(l))).join("<br>") + "</p>";
+    }).join("");
+  }).join("");
+}
+
+/* ---------------------------------------------------------------
+   Rendering
+---------------------------------------------------------------- */
+const $ = s => document.querySelector(s);
+const allLessons = () => LESSONS.concat(state.custom || []);
+const findLesson = id => BY_ID[id] || (state.custom || []).find(l => l.id === id);
+const lastRun = {}; // per-lesson last run result, in memory
+
+function renderHeader() {
+  const done = LESSONS.filter(l => state.done[l.id]).length;
+  $("#progText").textContent = done + " / " + LESSONS.length;
+  $("#progFill").style.width = (done / LESSONS.length * 100) + "%";
+  $("#xp").textContent = (state.xp || 0) + " XP";
+}
+
+function renderMap() {
+  const map = $("#map");
+  let html = "";
+  let n = 0;
+  for (const u of UNITS) {
+    const ls = LESSONS.filter(l => l.unit === u.id);
+    const d = ls.filter(l => state.done[l.id]).length;
+    html += '<div class="unit"><div class="unit-head"><span>' + esc(u.name) + "</span><span>" + d + "/" + ls.length + "</span></div>";
+    for (const l of ls) {
+      n++;
+      const cls = ["lesson-link", state.done[l.id] ? "done" : "", state.current === l.id ? "active" : ""].join(" ");
+      html += '<button class="' + cls + '" data-go="' + l.id + '"><span class="dot">' + (state.done[l.id] ? "✓" : "") + "</span><span>" + esc(l.title) + "</span>" + (l.type === "quiz" ? '<span class="tag">quiz</span>' : "") + "</button>";
+    }
+    html += "</div>";
+  }
+  if ((state.custom || []).length) {
+    html += '<div class="unit"><div class="unit-head"><span>Made for you</span><span>' + state.custom.length + "</span></div>";
+    for (const l of state.custom.slice().reverse()) {
+      const cls = ["lesson-link", state.done[l.id] ? "done" : "", state.current === l.id ? "active" : ""].join(" ");
+      html += '<button class="' + cls + '" data-go="' + l.id + '"><span class="dot">' + (state.done[l.id] ? "✓" : "") + "</span><span>" + esc(l.title) + '</span><span class="tag">' + esc(l.kind || "ai") + "</span></button>";
+    }
+    html += "</div>";
+  }
+  html += '<div class="anything"><h3>Teach me anything</h3><p>Claude builds a mini lesson on any topic, at your level.</p>' +
+    '<form id="topicForm"><input id="topicInput" placeholder="e.g. recursion" aria-label="Topic"><button class="btn primary small" type="submit">Go</button></form>' +
+    '<div class="chips">' + ["Recursion", "Classes", "How React works", "SQL joins", "Kubernetes", "Kafka", "OAuth and logins", "Terraform", "GraphQL", "Microservices", "Reading a big codebase"].map(t => '<button class="chip" data-topic="' + esc(t) + '">' + esc(t) + "</button>").join("") + "</div></div>";
+  map.innerHTML = html;
+}
+
+function lessonPosition(l) {
+  const i = LESSONS.indexOf(l);
+  return i >= 0 ? i + 1 : null;
+}
+
+function checksHTML(l, run) {
+  if (!l.tests || !l.tests.length) return "";
+  return '<ul class="checks" id="checks">' + l.tests.map((t, i) => {
+    const r = run && run.results && run.results[i];
+    const st = r ? (r.ok ? "pass" : "fail") : "";
+    return '<li class="' + st + '"><span class="mark">' + (r ? (r.ok ? "✓" : "✕") : "") + "</span><span>" + inline(esc(t.desc)) + (t.optional ? ' <span class="opt">bonus</span>' : "") + (r && !r.ok && r.msg ? '<span class="why">' + esc(r.msg) + "</span>" : "") + "</span></li>";
+  }).join("") + "</ul>";
+}
+
+const ERROR_HELP = {
+  ReferenceError: "You're using a name JavaScript doesn't know. Usually a typo, or something you never created.",
+  TypeError: "You're doing something with the wrong kind of value. Often it's undefined when you expected an object or array.",
+  SyntaxError: "The code's grammar is off: a missing bracket, quote, comma, or parenthesis.",
+  RangeError: "A number went out of bounds. Often a function calling itself forever.",
+  Timeout: "Check that every loop has something that eventually makes its condition false.",
+};
+
+function consoleHTML(run) {
+  if (!run) return '<div class="clabel"><span>Output</span></div><div class="empty">Run your code to see output here.</div>';
+  let h = '<div class="clabel"><span>Output</span><span>' + (run.byClaude ? "run by Claude" : "") + "</span></div>";
+  if (run.logs && run.logs.length) h += run.logs.map(l => '<div class="line">' + esc(l) + "</div>").join("");
+  else if (!run.error) h += '<div class="empty">Nothing printed.</div>';
+  if (run.error) {
+    h += '<div class="err">' + esc(run.error.name + ": " + run.error.message) + (run.error.line ? "  (line " + run.error.line + ")" : "") + "</div>";
+    h += '<div class="err-help"><span>' + esc(ERROR_HELP[run.error.name] || "Something went wrong while running.") + '</span><button class="btn small" data-act="explain-error">Explain this error</button></div>';
+  }
+  return h;
+}
+
+function renderLesson() {
+  const l = findLesson(state.current) || LESSONS[0];
+  state.current = l.id;
+  const root = $("#lesson");
+  const pos = lessonPosition(l);
+  const unit = UNITS.find(u => u.id === l.unit);
+  const run = lastRun[l.id];
+  let h = "";
+
+  h += '<div><div class="eyebrow">' + (unit ? "<span>" + esc(unit.name) + "</span><span>·</span><span>Lesson " + pos + " of " + LESSONS.length + "</span>" : '<span>Made for you</span><span class="pill">' + esc(l.kind || "ai") + "</span>") + (state.done[l.id] ? '<span class="pill" style="background:var(--ok-soft);color:var(--ok)">done</span>' : "") + "</div>";
+  h += '<h1 class="title">' + esc(l.title) + "</h1></div>";
+  h += '<div class="prose">' + md(l.explain) + "</div>";
+  h += '<div class="helpers"><span class="label">Didn\'t click?</span>' +
+    '<button class="chip" data-ask="simpler">Explain it simpler</button>' +
+    '<button class="chip" data-ask="analogy">Give me an analogy</button>' +
+    '<button class="chip" data-ask="why">Why does this matter?</button></div>';
+
+  if (l.type === "quiz") {
+    const qs = state.quiz[l.id] || {};
+    h += l.questions.map((q, qi) => {
+      const picked = qs[qi];
+      const solved = picked === q.answer;
+      return '<div class="q"><h3>' + esc(q.q) + '</h3><div class="opts">' + q.options.map((o, oi) => {
+        let cls = "opt-btn";
+        if (picked === oi) cls += oi === q.answer ? " right" : " wrong";
+        return '<button class="' + cls + '" data-q="' + qi + '" data-o="' + oi + '"' + (solved ? " disabled" : "") + ">" + esc(o) + "</button>";
+      }).join("") + "</div>" + (picked !== undefined ? '<p class="why">' + (solved ? "Right. " : "Not quite, try another. ") + (solved ? esc(q.why) : "") + "</p>" : "") + "</div>";
+    }).join("");
+    if (state.done[l.id]) h += successBanner(l, true);
+  } else {
+    if (l.example) {
+      h += '<div class="example"><div class="example-head"><span>example</span><button class="btn small" data-act="run-example">Run it</button></div><pre>' + esc(l.example) + '</pre><div class="out" id="exOut" hidden></div></div>';
+    }
+    h += '<div class="task"><div class="task-label">Your turn</div><div class="prose">' + md(l.task) + "</div>" + checksHTML(l, run) + "</div>";
+    const code = state.code[l.id] !== undefined ? state.code[l.id] : (l.starter || "");
+    h += '<div class="workbench"><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true">1</pre>' +
+      '<textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor" placeholder="// type your code here">' + esc(code) + "</textarea></div>" +
+      '<div class="bar"><button class="btn primary" data-act="run">' + (l.tests ? "Run & check" : "Run") + '</button>' +
+      (l.type === "ai" ? '<button class="btn" data-act="ai-check">Check with tutor</button>' : "") +
+      '<button class="btn" data-act="hint">Hint</button><button class="btn" data-act="reset">Reset</button><span class="kbd">Ctrl/⌘ + Enter</span></div>' +
+      '<div class="console" id="console">' + consoleHTML(run) + "</div></div>";
+    h += '<div id="feedback">' + feedbackHTML(l) + "</div>";
+  }
+
+  const idx = allLessons().findIndex(x => x.id === l.id);
+  const prev = LESSONS[LESSONS.indexOf(l) - 1];
+  const next = nextLesson(l);
+  h += '<div class="lesson-foot"><div>' + (prev ? '<button class="btn ghost" data-go="' + prev.id + '">← ' + esc(prev.title) + "</button>" : "") + "</div><div style=\"display:flex;gap:8px;flex-wrap:wrap\">" +
+    (!state.done[l.id] && l.unit ? '<button class="btn ghost" data-act="skip">I know this, skip</button>' : "") +
+    (next ? '<button class="btn" data-go="' + next.id + '">' + esc(next.title) + " →</button>" : "") + "</div></div>";
+
+  root.innerHTML = h;
+  $("#main").scrollTop = 0;
+  setupEditor();
+  renderQuick();
+}
+
+function nextLesson(l) {
+  const i = LESSONS.indexOf(l);
+  if (i >= 0) return LESSONS[i + 1] || null;
+  const parent = l.parent && BY_ID[l.parent];
+  if (parent) return state.done[parent.id] ? (LESSONS[LESSONS.indexOf(parent) + 1] || null) : parent;
+  return LESSONS.find(x => !state.done[x.id]) || null;
+}
+
+function successBanner(l, quiet) {
+  const next = nextLesson(l);
+  const fast = (state.attempts[l.id] || 0) === 0 && !(state.hints[l.id] > 0);
+  return '<div class="banner ok"><p><strong>' + (quiet ? "Done." : fast ? "Clean, first try." : "You got it.") + "</strong>" +
+    (quiet ? "You can redo it anytime." : fast ? "That's +10 XP. Want a harder one on the same idea?" : "+10 XP. The struggle is where the learning happens.") + '</p><div class="actions">' +
+    (fast && l.type !== "ai" && !quiet ? '<button class="btn" data-act="bonus">Bonus challenge</button>' : "") +
+    (next ? '<button class="btn primary" data-go="' + next.id + '">Next: ' + esc(next.title) + " →</button>" : "") + "</div></div>";
+}
+
+function feedbackHTML(l) {
+  const run = lastRun[l.id];
+  if (l.type === "ai") {
+    const fb = aiFeedback[l.id];
+    if (fb === "loading") return '<div class="banner warn"><p class="loading-dots">Tutor is checking your code</p></div>';
+    if (fb && fb.pass) return successBanner(l);
+    if (fb) return '<div class="banner warn"><p><strong>Not quite yet.</strong>' + inline(esc(fb.feedback || "")) + "</p></div>";
+    return "";
+  }
+  if (state.done[l.id] && run && run.passed) return successBanner(l);
+  if (state.done[l.id] && !run) return successBanner(l, true);
+  const fails = state.attempts[l.id] || 0;
+  if (run && !run.passed && fails >= 2) {
+    return '<div class="banner warn"><p><strong>Stuck? Totally normal.</strong>Get a nudge from the tutor, or try a smaller warm-up on the same idea first.</p><div class="actions"><button class="btn" data-act="hint">Get a hint</button><button class="btn primary" data-act="warmup">Easier warm-up</button></div></div>';
+  }
+  return "";
+}
+
+function setupEditor() {
+  const ta = $("#code");
+  if (!ta) return;
+  const gutter = $("#gutter");
+  const sync = () => {
+    const n = ta.value.split("\n").length;
+    gutter.textContent = Array.from({ length: Math.max(n, 1) }, (_, i) => i + 1).join("\n");
+    gutter.scrollTop = ta.scrollTop;
+  };
+  sync();
+  ta.addEventListener("scroll", () => { gutter.scrollTop = ta.scrollTop; });
+  ta.addEventListener("input", () => { state.code[state.current] = ta.value; sync(); scheduleSave(); });
+  ta.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doRun(); return; }
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault();
+      insertText(ta, "  ");
+    } else if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+      const before = ta.value.slice(0, ta.selectionStart);
+      const line = before.split("\n").pop();
+      let indent = (line.match(/^\s*/) || [""])[0];
+      if (/[{[(]\s*$/.test(line)) indent += "  ";
+      e.preventDefault();
+      insertText(ta, "\n" + indent);
+    }
+  });
+}
+function insertText(ta, text) {
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + text.length;
+  ta.dispatchEvent(new Event("input"));
+}
+
+function renderAll() { renderHeader(); renderMap(); renderLesson(); renderMsgs(); }
+
+/* ---------------------------------------------------------------
+   Actions
+---------------------------------------------------------------- */
+function go(id) {
+  if (!findLesson(id)) return;
+  state.current = id;
+  scheduleSave();
+  closeDrawers();
+  renderMap();
+  renderLesson();
+  pushNote("Now on: " + findLesson(id).title);
+}
+
+function complete(l) {
+  if (state.done[l.id]) return;
+  state.done[l.id] = true;
+  state.xp = (state.xp || 0) + 10;
+  scheduleSave();
+  renderHeader();
+  renderMap();
+}
+
+async function doRun() {
+  const l = findLesson(state.current);
+  const ta = $("#code");
+  if (!l || !ta) return;
+  const btn = document.querySelector('[data-act="run"]');
+  btn.disabled = true; btn.textContent = "Running…";
+  const run = await runCode(ta.value, l.type === "ai" ? null : l);
+  btn.disabled = false; btn.textContent = l.tests ? "Run & check" : "Run";
+  if (l.tests) {
+    run.passed = !run.error && l.tests.every((t, i) => t.optional || (run.results[i] && run.results[i].ok));
+    if (run.passed) complete(l);
+    else state.attempts[l.id] = (state.attempts[l.id] || 0) + 1;
+    scheduleSave();
+  }
+  lastRun[l.id] = run;
+  $("#console").innerHTML = consoleHTML(run);
+  if (l.tests) {
+    const c = $("#checks"); if (c) c.outerHTML = checksHTML(l, run);
+  }
+  $("#feedback").innerHTML = feedbackHTML(l);
+  if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function runExample() {
+  const l = findLesson(state.current);
+  const out = $("#exOut");
+  out.hidden = false;
+  out.textContent = "running…";
+  const r = await runCode(l.example, { tests: [] });
+  out.textContent = (r.logs || []).join("\n") + (r.error ? (r.logs && r.logs.length ? "\n" : "") + r.error.name + ": " + r.error.message : "") || "(nothing printed)";
+}
+
+const aiFeedback = {};
+async function aiCheck() {
+  const l = findLesson(state.current);
+  const s = await getSample();
+  if (!s) { pushNote("Checking needs Claude, which isn't available in this view."); return; }
+  const code = $("#code").value;
+  const run = await runCode(code, null);
+  lastRun[l.id] = run;
+  $("#console").innerHTML = consoleHTML(run);
+  aiFeedback[l.id] = "loading";
+  $("#feedback").innerHTML = feedbackHTML(l);
+  const prompt = "You're checking a beginner's solution in a JavaScript course. Be fair: pass it if it does what the task asks, even if it's not elegant.\n\nTASK: " + l.task + "\n\nTHEIR CODE:\n```js\n" + code + "\n```\n\nOUTPUT WHEN RUN:\n" + ((run.logs || []).join("\n") || "(nothing)") + (run.error ? "\nERROR: " + run.error.name + ": " + run.error.message : "") +
+    "\n\n" + profileLine() + "\nReturn ONLY JSON: {\"pass\": boolean, \"feedback\": string}. Feedback is 1-2 short casual sentences. If not passing, say what's off without giving the full answer.";
+  try {
+    const r = await s.json(prompt, { modelTier: "default", cache: false });
+    aiFeedback[l.id] = r;
+    if (r.pass) complete(l); else state.attempts[l.id] = (state.attempts[l.id] || 0) + 1;
+  } catch (e) { aiFeedback[l.id] = { pass: false, feedback: "Couldn't reach the tutor. Try again in a sec." }; }
+  $("#feedback").innerHTML = feedbackHTML(l);
+}
+
+function answerQuiz(qi, oi) {
+  const l = findLesson(state.current);
+  state.quiz[l.id] = state.quiz[l.id] || {};
+  state.quiz[l.id][qi] = oi;
+  if (oi !== l.questions[qi].answer) state.attempts[l.id] = (state.attempts[l.id] || 0) + 1;
+  const allRight = l.questions.every((q, i) => state.quiz[l.id][i] === q.answer);
+  if (allRight) complete(l);
+  scheduleSave();
+  const y = $("#main").scrollTop;
+  renderLesson();
+  $("#main").scrollTop = y;
+}
+
+async function generateLesson(kind, opts) {
+  const s = await getSample();
+  if (!s) { pushNote("Making lessons needs Claude, which isn't available in this view."); openTutor(); return; }
+  const base = opts.base;
+  let what = "";
+  if (kind === "warm-up") what = "The learner is stuck on the lesson \"" + base.title + "\". Its task: " + base.task + "\nMake an EASIER warm-up that practices the same core idea in a smaller step. Don't solve the original task.";
+  else if (kind === "bonus") what = "The learner breezed through \"" + base.title + "\" (task: " + base.task + "). Make a harder bonus challenge on the same idea: a realistic mini-problem a junior engineer might face.";
+  else what = "Teach this topic: " + opts.topic + ".\nPick the format that fits. If it's a coding concept you can practice in plain JS, make a coding lesson (example + task + starter). If it's a tool, platform, process or concept (like AWS, Jira, Kubernetes, Kafka, Figma, OAuth), make a QUIZ lesson instead: set example, task and starter to empty strings and add \"questions\": 4-5 practical scenario questions, each {\"q\": string, \"options\": [3 strings], \"answer\": index of the right option, \"why\": one short sentence}.";
+  const prompt = "You write mini coding lessons for \"Ground Up\", a JavaScript fundamentals course.\n" + profileLine() + "\n\n" + what +
+    "\n\nRules:\n- explain: 2-4 short paragraphs or a bullet list. Plain casual words. Define any technical term in a few words. Under 110 words. Markdown allowed: `code`, **bold**, - bullets, ```js blocks.\n- example: runnable JS using console.log, under 12 lines.\n- task: one clear task in 1-2 sentences, doable in plain JS with console.log (no DOM, no fetch, no imports). Mention exact function names if they should write one.\n- starter: starter code, can be a few lines or comments.\n\nReturn ONLY JSON: {\"title\": string of 2-5 words, \"explain\": string, \"example\": string, \"task\": string, \"starter\": string}";
+  pushNote("Building a " + (kind === "topic" ? "lesson on " + opts.topic : kind) + "…");
+  setBusy(true);
+  try {
+    const r = await s.json(prompt, { modelTier: "default", cache: false });
+    const l = { id: "ai-" + Date.now(), type: "ai", kind: kind === "topic" ? "topic" : kind, parent: base ? base.id : null, title: String(r.title || "Practice"), explain: String(r.explain || ""), example: String(r.example || ""), task: String(r.task || ""), starter: String(r.starter || "") };
+    const qs = Array.isArray(r.questions) ? r.questions.filter(q => q && q.q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length) : [];
+    if (qs.length && !l.task) { l.type = "quiz"; l.questions = qs.map(q => ({ q: String(q.q), options: q.options.map(String), answer: q.answer, why: String(q.why || "") })); }
+    state.custom = (state.custom || []).concat(l).slice(-20);
+    scheduleSave();
+    go(l.id);
+  } catch (e) {
+    pushNote(e && e.code === "rate_limited" ? "Claude is busy, try again in a minute." : "Couldn't build that lesson. Try again.");
+  }
+  setBusy(false);
+}
+
+/* ---------------------------------------------------------------
+   Tutor
+---------------------------------------------------------------- */
+let chat = [];
+try { chat = JSON.parse(localStorage.getItem(LS_KEY + "-chat") || "[]"); } catch (e) {}
+let busy = false, abortCtl = null;
+
+function saveChat() { try { localStorage.setItem(LS_KEY + "-chat", JSON.stringify(chat.slice(-40))); } catch (e) {} }
+
+function renderMsgs() {
+  const box = $("#msgs");
+  let h = "";
+  if (!chat.length) {
+    h += '<div class="msg bot">' + md("Hey! I'm your tutor. I can see the lesson you're on and the code in your editor.\n\nAsk me anything, even stuff that feels dumb. That's the whole point. I'll give hints instead of just handing you answers, so it actually sticks.") + "</div>";
+  }
+  for (const m of chat) {
+    if (m.role === "note") h += '<div class="msg note">' + esc(m.text) + "</div>";
+    else if (m.role === "user") h += '<div class="msg me">' + inline(esc(m.text)) + "</div>";
+    else h += '<div class="msg bot">' + (m.text ? md(m.text) : '<span class="thinking loading-dots">Thinking</span>') + "</div>";
+  }
+  if (aiAvailable === false) h += '<div class="tutor-off">' + (IN_CLAUDE
+    ? "The tutor needs Claude, which isn't available in this view. Lessons and code checks still work."
+    : "The tutor is off because the server has no API key. Put your key in the <code>.env</code> file next to <code>server.js</code>, then restart with <code>npm start</code>. Lessons and code checks still work.") + "</div>";
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+}
+
+function pushNote(text) {
+  const last = chat[chat.length - 1];
+  if (last && last.role === "note") last.text = text; else chat.push({ role: "note", text });
+  saveChat(); renderMsgs();
+}
+
+function renderQuick() {
+  const l = findLesson(state.current);
+  const items = l && l.type === "quiz"
+    ? [["Quiz me on this", "quizme"], ["Explain it simpler", "simpler"], ["Real example", "real"]]
+    : [["Hint", "hint"], ["What's wrong with my code?", "wrong"], ["Explain my code", "mycode"], ["Real-world example", "real"]];
+  $("#quick").innerHTML = items.map(([t, k]) => '<button class="chip" data-ask="' + k + '">' + esc(t) + "</button>").join("");
+}
+
+const PRESETS = {
+  simpler: () => "Explain this lesson's idea again, way simpler, like I'm totally new.",
+  analogy: () => "Give me a real-life analogy for this lesson's idea.",
+  why: () => "Why does this concept matter in real software engineering? Where would I actually use it?",
+  real: () => "Show me where this shows up in a real app, with a tiny example.",
+  wrong: () => "What's wrong with my code? Don't just fix it, point me at it.",
+  mycode: () => "Walk me through what my code does, line by line, briefly.",
+  quizme: () => "Quiz me with one quick question on this, then wait for my answer.",
+  hint: () => {
+    const id = state.current;
+    state.hints[id] = (state.hints[id] || 0) + 1;
+    scheduleSave();
+    const n = state.hints[id];
+    return n === 1 ? "Give me a small hint. Just a nudge in the right direction, no code."
+      : n === 2 ? "I need a bigger hint. Point to what to change or which line, still don't write the whole thing."
+      : "I'm really stuck. Show me most of the solution with one small blank for me to fill in, and explain why it works.";
+  },
+};
+
+function buildContext() {
+  const l = findLesson(state.current);
+  if (!l) return "";
+  let c = "## Current lesson: " + l.title + "\n" + l.explain + "\n";
+  if (l.type === "quiz") {
+    c += "\n(This is a quiz lesson.)\n";
+  } else {
+    c += "\nTask: " + l.task + "\n";
+    if (l.tests) c += "Checks: " + l.tests.map(t => t.desc).join("; ") + "\n";
+    const code = $("#code") ? $("#code").value : (state.code[l.id] || "");
+    c += "\n## Learner's code right now\n```js\n" + (code.trim() ? code : "// (empty)") + "\n```\n";
+    const run = lastRun[l.id];
+    if (run) {
+      c += "\n## Last run\nOutput: " + ((run.logs || []).join(" | ") || "(nothing)") + "\n";
+      if (run.error) c += "Error: " + run.error.name + ": " + run.error.message + (run.error.line ? " (line " + run.error.line + ")" : "") + "\n";
+      if (l.tests && run.results) c += "Checks: " + l.tests.map((t, i) => t.desc + " = " + (run.results[i] && run.results[i].ok ? "pass" : "FAIL" + (run.results[i] && run.results[i].msg ? " (" + run.results[i].msg + ")" : ""))).join("; ") + "\n";
+    }
+  }
+  const done = LESSONS.filter(x => state.done[x.id]).map(x => x.title);
+  c += "\nLessons finished so far: " + (done.join(", ") || "none") + ".";
+  return c;
+}
+
+async function ask(text) {
+  text = (text || "").trim();
+  if (!text || busy) return;
+  const s = await getSample();
+  if (!s) { aiAvailable = false; renderMsgs(); return; }
+  aiAvailable = true;
+  openTutor();
+  const history = chat.filter(m => m.role !== "note").slice(-8);
+  chat.push({ role: "user", text });
+  const reply = { role: "bot", text: "" };
+  chat.push(reply);
+  renderMsgs();
+  setBusy(true);
+  const prompt =
+    "You are the tutor inside \"Ground Up\", a self-paced course teaching software engineering fundamentals using JavaScript. The learner wants to actually understand code instead of vibecoding.\n" +
+    profileLine() + "\n\nHow to talk:\n- Casual and warm, like a smart friend. No corporate tone.\n- Short. Usually 2-5 sentences, under ~120 words unless they ask for more.\n- Plain words. If you use a technical term, define it in a few words.\n- Tiny ```js snippets only when they help.\n- Don't hand over full solutions. Nudge, ask a guiding question, point at the specific line in their code. Only give a near-full answer when they say they're really stuck.\n- If their code passes, hype them briefly and maybe add one insight.\n- Use markdown sparingly: `code`, **bold**, short bullet lists.\n\n" +
+    buildContext() + "\n\n## Chat so far\n" + (history.map(m => (m.role === "user" ? "Learner: " : "Tutor: ") + m.text).join("\n") || "(start)") +
+    "\n\nLearner: " + text + "\nTutor:";
+  abortCtl = new AbortController();
+  try {
+    await s(prompt, { cache: false, signal: abortCtl.signal, onText: ({ text: t }) => { reply.text = t; renderMsgsSoft(); } });
+  } catch (e) {
+    if (!reply.text) reply.text = e && e.code === "not_granted" ? "I need permission to use Claude. Allow it when asked, then try again." : e && e.code === "rate_limited" ? "Too many questions at once. Give it a minute." : "Couldn't reach Claude. Try again.";
+    if (e && e.code === "not_granted") aiAvailable = false;
+  }
+  setBusy(false);
+  saveChat();
+  renderMsgs();
+}
+let softTimer = null;
+function renderMsgsSoft() { if (softTimer) return; softTimer = requestAnimationFrame(() => { softTimer = null; renderMsgs(); }); }
+
+function setBusy(b) {
+  busy = b;
+  $("#sendBtn").disabled = b;
+  $("#tutorSub").textContent = b ? "Thinking…" : "Knows your lesson and your code";
+}
+
+function openTutor() { if (window.matchMedia("(max-width: 1180px)").matches) { $("#tutor").classList.add("open"); $("#drawerScrim").classList.add("show"); } }
+function closeDrawers() { $("#tutor").classList.remove("open"); $("#map").classList.remove("open"); $("#drawerScrim").classList.remove("show"); }
+
+/* ---------------------------------------------------------------
+   Onboarding / pace modal
+---------------------------------------------------------------- */
+function showProfile() {
+  const p = Object.assign({ level: "vibe", pace: "steady" }, state.profile || {});
+  const levels = [["new", "Never really coded", "Start from zero, that's fine"], ["vibe", "I vibecode", "I can kinda read code but couldn't write it"], ["rusty", "Learned some before", "Rusty, need a refresh"]];
+  const paces = [["chill", "Chill", "Small steps, more examples"], ["steady", "Steady", "Normal pace"], ["fast", "Speedrun", "Short explanations, push me"]];
+  const group = (title, key, arr) => '<div class="choice-group"><h3>' + title + "</h3>" + arr.map(([v, b, s]) => '<button class="choice" data-k="' + key + '" data-v="' + v + '" aria-pressed="' + (p[key] === v) + '"><b>' + b + "</b><span>" + s + "</span></button>").join("") + "</div>";
+  $("#modalRoot").innerHTML = '<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">' + (state.profile ? "Change your pace" : "Learn it from the ground up") + "</h2><p>" +
+    (state.profile ? "The tutor adjusts how it explains things." : LESSONS.length + " short lessons, from variables to AWS, Jira and system design. You write real code, it gets checked right away, and a Claude tutor helps when you're stuck.") + "</p>" +
+    group("Where are you at?", "level", levels) + group("Pace", "pace", paces) +
+    '<button class="btn primary" id="startBtn" style="justify-content:center;padding:11px">' + (state.profile ? "Save" : "Start lesson 1") + "</button>" +
+    (p.level !== "new" && !state.profile ? '<p style="margin:0;font-size:13px;color:var(--muted)">Already know a lesson? Every lesson has an "I know this, skip" button.</p>' : "") + "</div></div>";
+  $("#modalRoot").querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
+    p[b.dataset.k] = b.dataset.v;
+    $("#modalRoot").querySelectorAll('.choice[data-k="' + b.dataset.k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  $("#startBtn").addEventListener("click", () => {
+    state.profile = p;
+    scheduleSave();
+    $("#modalRoot").innerHTML = "";
+  });
+}
+
+/* ---------------------------------------------------------------
+   Events
+---------------------------------------------------------------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-act],[data-ask],[data-q],[data-topic]");
+  if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.topic) return generateLesson("topic", { topic: t.dataset.topic });
+  if (t.dataset.q !== undefined) return answerQuiz(Number(t.dataset.q), Number(t.dataset.o));
+  if (t.dataset.ask) {
+    const k = t.dataset.ask;
+    return ask(PRESETS[k] ? PRESETS[k]() : k);
+  }
+  const act = t.dataset.act;
+  const l = findLesson(state.current);
+  if (act === "run") doRun();
+  else if (act === "run-example") runExample();
+  else if (act === "ai-check") aiCheck();
+  else if (act === "hint") ask(PRESETS.hint());
+  else if (act === "explain-error") ask("I got this error. What does it mean in plain words, and where should I look?");
+  else if (act === "reset") { delete state.code[l.id]; delete lastRun[l.id]; scheduleSave(); renderLesson(); }
+  else if (act === "skip") { complete(l); const n = nextLesson(l); if (n) go(n.id); else renderLesson(); }
+  else if (act === "warmup") generateLesson("warm-up", { base: l });
+  else if (act === "bonus") generateLesson("bonus", { base: l });
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "compose") { const v = $("#ask").value; $("#ask").value = ""; autosize(); ask(v); }
+  if (e.target.id === "topicForm") { const v = $("#topicInput").value.trim(); if (v) generateLesson("topic", { topic: v }); }
+});
+const autosize = () => { const a = $("#ask"); a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 140) + "px"; };
+$("#ask").addEventListener("input", autosize);
+$("#ask").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#compose").requestSubmit(); } });
+$("#settingsBtn").addEventListener("click", showProfile);
+$("#tutorBtn").addEventListener("click", () => { $("#tutor").classList.add("open"); $("#drawerScrim").classList.add("show"); });
+$("#tutorClose").addEventListener("click", closeDrawers);
+$("#mapBtn").addEventListener("click", () => { $("#map").classList.add("open"); $("#drawerScrim").classList.add("show"); });
+$("#drawerScrim").addEventListener("click", closeDrawers);
+
+/* ---------------------------------------------------------------
+   Boot
+---------------------------------------------------------------- */
+renderAll();
+if (!state.profile) showProfile();
+initStore();
+getSample().then(s => { if (!s) { aiAvailable = false; renderMsgs(); } });
+</script>

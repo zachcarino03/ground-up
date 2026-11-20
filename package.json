@@ -1,0 +1,13 @@
+{
+  "name": "ground-up",
+  "version": "1.0.0",
+  "description": "A self-paced coding course with an AI tutor, running on localhost.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
