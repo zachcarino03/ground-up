@@ -6,7 +6,7 @@
 
 import http from "node:http";
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "127.0.0.1";
 const CLAUDE = process.env.CLAUDE_BIN || "claude";
+const PROGRESS_FILE = path.join(here, "progress.json");
 
 const claudeFound = spawnSync(CLAUDE, ["--version"], { encoding: "utf8", shell: process.platform === "win32" }).status === 0;
 
@@ -113,6 +114,21 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && url.pathname === "/api/status") return sendJSON(res, 200, { ai: claudeFound });
+    // Progress lives in progress.json next to this file, so every browser shares it.
+    if (req.method === "GET" && url.pathname === "/api/progress") {
+      if (!existsSync(PROGRESS_FILE)) return sendJSON(res, 200, {});
+      try { return sendJSON(res, 200, JSON.parse(readFileSync(PROGRESS_FILE, "utf8"))); }
+      catch { return sendJSON(res, 200, {}); }
+    }
+    if (req.method === "PUT" && url.pathname === "/api/progress") {
+      let data;
+      try { data = JSON.parse(await readBody(req, 5 * 1024 * 1024)); } catch { return sendJSON(res, 400, { code: "bad_request", message: "Bad progress data." }); }
+      if (!data || typeof data !== "object" || Array.isArray(data)) return sendJSON(res, 400, { code: "bad_request", message: "Bad progress data." });
+      const tmp = PROGRESS_FILE + ".tmp";
+      writeFileSync(tmp, JSON.stringify(data, null, 1));
+      renameSync(tmp, PROGRESS_FILE);
+      return sendJSON(res, 200, { ok: true });
+    }
     if (req.method === "POST" && url.pathname === "/api/claude") {
       if (!claudeFound) return sendJSON(res, 503, { code: "no_claude", message: "Claude Code isn't installed. Install it, log in, then restart the server." });
       let body;

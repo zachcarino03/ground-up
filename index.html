@@ -854,7 +854,10 @@ function setSaveState(text, pending) {
   el.textContent = text;
   el.classList.toggle("pending", !!pending);
 }
-const savedLabel = () => docRef ? "Saved to your account" : "Saved in this browser";
+let localServer = false; // true when running on localhost with server.js (progress.json)
+const savedLabel = () => localServer ? "Saved on this computer" : docRef ? "Saved to your account" : "Saved in this browser";
+const progressScore = s => [Object.keys((s && s.done) || {}).length, (s && s.xp) || 0];
+function betterOrEqual(a, b) { const x = progressScore(a), y = progressScore(b); return x[0] > y[0] || (x[0] === y[0] && x[1] >= y[1]); }
 function scheduleSave() {
   dirty = true;
   setSaveState("Saving…", true);
@@ -873,6 +876,20 @@ async function flushSave() {
   else setSaveState(ok ? savedLabel() : "Saved in this browser only", !ok);
 }
 async function initStore() {
+  // Running on localhost: progress lives in progress.json, shared by every browser.
+  if (!(window.claude && window.claude.use) && location.protocol.startsWith("http")) {
+    try {
+      const res = await fetch("/api/progress");
+      if (!res.ok) return;
+      const remote = await res.json();
+      localServer = true;
+      docRef = { set: data => fetch("/api/progress", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }).then(r => { if (!r.ok) throw new Error("save failed"); }) };
+      setSaveState(savedLabel());
+      if (remote && remote.profile && betterOrEqual(remote, state)) { state = Object.assign(state, remote); renderAll(); }
+      else scheduleSave(); // this browser has more progress: copy it to the file
+    } catch (e) {}
+    return;
+  }
   if (!window.claude || !window.claude.use) return;
   try {
     const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
@@ -1656,7 +1673,7 @@ $("#drawerScrim").addEventListener("click", closeDrawers);
    Boot
 ---------------------------------------------------------------- */
 renderAll();
-if (!state.profile) showProfile();
-initStore();
+// Load saved progress first, so a browser opened for the first time doesn't show the welcome screen again.
+Promise.race([initStore(), new Promise(r => setTimeout(r, 3000))]).then(() => { if (!state.profile) showProfile(); });
 getSample().then(s => { if (!s) { aiAvailable = false; renderMsgs(); } });
 </script>

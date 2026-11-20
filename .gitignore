@@ -1,3 +1,5 @@
 node_modules/
 .env
+progress.json
+progress.json.tmp
 .DS_Store
