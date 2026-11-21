@@ -145,6 +145,7 @@ table.sql { border-collapse: collapse; font-size: 13px; min-width: 50%; }
 table.sql th, table.sql td { border: 1px solid rgba(255,255,255,.14); padding: 4px 10px; text-align: left; font-variant-numeric: tabular-nums; }
 table.sql th { color: var(--code-dim); font-weight: 500; }
 .example .out table.sql { color: var(--code-fg); }
+.remove-lesson { margin-top: 6px; padding-left: 0; }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: -10px; }
 .step { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
 .step .dot { width: 20px; height: 20px; font-size: 11px; font-family: var(--font-mono); }
@@ -1583,7 +1584,7 @@ function renderLesson() {
   let h = "";
 
   h += '<div><div class="eyebrow">' + (unit ? "<span>" + esc(unit.name) + "</span><span>·</span><span>Lesson " + pos + " of " + LESSONS.length + "</span>" : '<span>Made for you</span><span class="pill">' + esc(l.kind || "ai") + "</span>") + (state.done[l.id] ? '<span class="pill" style="background:var(--ok-soft);color:var(--ok)">done</span>' : "") + "</div>";
-  h += '<h1 class="title">' + esc(l.title) + "</h1></div>";
+  h += '<h1 class="title">' + esc(l.title) + "</h1>" + (!unit ? '<button class="btn ghost small remove-lesson" data-act="remove-lesson">Remove this lesson</button>' : "") + "</div>";
   h += '<div class="prose">' + md(l.explain) + "</div>";
   h += '<div class="helpers"><span class="label">Didn\'t click?</span>' +
     '<button class="chip" data-ask="simpler">Explain it simpler</button>' +
@@ -1761,7 +1762,7 @@ function insertText(ta, text) {
   ta.dispatchEvent(new Event("input"));
 }
 
-function renderAll() { renderHeader(); renderMap(); renderLesson(); renderMsgs(); }
+function renderAll() { cleanupCustom(); renderHeader(); renderMap(); renderLesson(); renderMsgs(); }
 
 /* ---------------------------------------------------------------
    Actions
@@ -2036,6 +2037,44 @@ function scopeLine(l) {
       "If functions aren't in the learned list, write plain top-level code with variables and console.log: no `function`, no `return`, no arrow functions." : "");
 }
 
+/* Code patterns for each lesson's idea. Used to catch Claude-made exercises that jump ahead. */
+const FORBIDDEN = {
+  logic: [/&&|\|\|/, "&& or ||"], forloop: [/\bfor\s*\(/, "for loops"], whileloop: [/\bwhile\s*\(/, "while loops"],
+  arrays: [/\.push\(|\.length\b|=\s*\[/, "arrays"], functions: [/\bfunction\b|=>/, "functions"], return: [/\breturn\b/, "return"],
+  objects: [/\{\s*["']?\w+["']?\s*:/, "objects"], methods: [/\.map\(|\.filter\(/, ".map / .filter"],
+  "js-errors": [/\btry\s*\{|\bthrow\b/, "try / catch"], "js-classes": [/\bclass\s+[A-Z]/, "classes"],
+  async: [/\basync\b|\bawait\b|\bPromise\b|setTimeout/, "async code"],
+};
+function learnedIds(l) {
+  const base = (l && l.parent && BY_ID[l.parent]) || l;
+  const i = LESSONS.indexOf(base);
+  return i >= 0 ? LESSONS.slice(0, i + 1).map(x => x.id) : LESSONS.filter(x => state.done[x.id]).map(x => x.id);
+}
+function outOfScope(r, base) {
+  const learned = learnedIds(base);
+  const codeIn = t => ((String(t || "").match(/```[\s\S]*?```|`[^`]+`/g)) || []).join("\n");
+  const text = [r.example, r.starter, codeIn(r.explain), codeIn(r.task)].join("\n");
+  return Object.entries(FORBIDDEN).filter(([id, [re]]) => !learned.includes(id) && re.test(text)).map(([, [, name]]) => name);
+}
+
+/* Old bonus / warm-up lessons (made before the level check) get cleared out. "Teach me anything" lessons stay. */
+function cleanupCustom() {
+  const before = state.custom || [];
+  const keep = before.filter(c => c.v >= 2 || c.kind === "topic");
+  if (keep.length === before.length) return;
+  const cur = before.find(c => c.id === state.current);
+  if (cur && !keep.includes(cur)) state.current = (cur.parent && BY_ID[cur.parent]) ? cur.parent : (LESSONS.find(x => !state.done[x.id]) || LESSONS[0]).id;
+  state.custom = keep;
+  scheduleSave();
+}
+function removeLesson(id) {
+  const l = (state.custom || []).find(c => c.id === id);
+  if (!l) return;
+  state.custom = state.custom.filter(c => c.id !== id);
+  scheduleSave();
+  go(l.parent && BY_ID[l.parent] ? l.parent : (LESSONS.find(x => !state.done[x.id]) || LESSONS[0]).id);
+}
+
 async function generateLesson(kind, opts) {
   const s = await getSample();
   if (!s) { pushNote("Making lessons needs Claude, which isn't available in this view."); openTutor(); return; }
@@ -2051,8 +2090,19 @@ async function generateLesson(kind, opts) {
   pushNote("Building a " + (kind === "topic" ? "lesson on " + opts.topic : kind) + "…");
   setBusy(true);
   try {
-    const r = await s.json(prompt, { modelTier: "default", cache: false });
-    const l = { id: "ai-" + Date.now(), type: "ai", kind: kind === "topic" ? "topic" : kind, parent: base ? base.id : null, title: String(r.title || "Practice"), explain: String(r.explain || ""), example: String(r.example || ""), task: String(r.task || ""), starter: String(r.starter || "") };
+    let r = await s.json(prompt, { modelTier: "default", cache: false });
+    // Safety net: if Claude used something the learner hasn't learned yet, ask again (up to 2 more times).
+    if (base) {
+      for (let tries = 0; tries < 2; tries++) {
+        const used = outOfScope(r, base);
+        if (!used.length) break;
+        pushNote("That one used " + used.join(", ") + ", which you haven't learned yet. Making a simpler one…");
+        r = await s.json(prompt + "\n\nIMPORTANT: your last attempt used " + used.join(", ") + ". The learner has NOT learned that yet. Write it again without it.", { modelTier: "default", cache: false });
+      }
+      const still = outOfScope(r, base);
+      if (still.length) { pushNote("Couldn't make one at your level just now. Try again in a moment."); setBusy(false); return; }
+    }
+    const l = { id: "ai-" + Date.now(), v: 2, type: "ai", kind: kind === "topic" ? "topic" : kind, parent: base ? base.id : null, title: String(r.title || "Practice"), explain: String(r.explain || ""), example: String(r.example || ""), task: String(r.task || ""), starter: String(r.starter || "") };
     const qs = Array.isArray(r.questions) ? r.questions.filter(q => q && q.q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length) : [];
     if (qs.length && !l.task) { l.type = "quiz"; l.questions = qs.map(q => ({ q: String(q.q), options: q.options.map(String), answer: q.answer, why: String(q.why || "") })); }
     state.custom = (state.custom || []).concat(l).slice(-20);
@@ -2247,6 +2297,7 @@ document.addEventListener("click", e => {
   else if (act === "reset") { const k = currentEx(l).key; delete state.code[k]; delete lastRun[k]; scheduleSave(); renderLesson(); }
   else if (act === "go-ex") goEx(Number(t.dataset.i));
   else if (act === "check-terminal") checkTerminal();
+  else if (act === "remove-lesson") removeLesson(l.id);
   else if (act === "copy-cmd") copyCmd(Number(t.dataset.i));
   else if (act === "practice") generateLesson("practice", { base: l });
   else if (act === "skip") { complete(l); const n = nextLesson(l); if (n) go(n.id); else renderLesson(); }
