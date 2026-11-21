@@ -220,9 +220,17 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 200, { practice: tildePath(PRACTICE), results: run().map(([ok, msg]) => ({ ok: !!ok, msg: ok ? "" : msg })) });
     }
     // Small demo API for the fetch lesson.
-    if (req.method === "GET" && url.pathname === "/api/demo/users") {
-      return sendJSON(res, 200, [{ id: 1, name: "Ana", role: "designer" }, { id: 2, name: "Ben", role: "engineer" }, { id: 3, name: "Cy", role: "engineer" }]);
+    const DEMO_USERS = [{ id: 1, name: "Ana", role: "designer" }, { id: 2, name: "Ben", role: "engineer" }, { id: 3, name: "Cy", role: "engineer" }];
+    if (req.method === "GET" && url.pathname === "/api/demo/users") return sendJSON(res, 200, DEMO_USERS);
+    const demoUser = url.pathname.match(/^\/api\/demo\/users\/(\d+)$/);
+    if (req.method === "GET" && demoUser) {
+      const u = DEMO_USERS.find(x => x.id === Number(demoUser[1]));
+      return u ? sendJSON(res, 200, u) : sendJSON(res, 404, { error: "not found" });
     }
+    if (req.method === "GET" && url.pathname === "/api/demo/products") {
+      return sendJSON(res, 200, [{ name: "Cap", price: 20 }, { name: "Socks", price: 8 }, { name: "Hoodie", price: 45 }]);
+    }
+    if (url.pathname === "/api/demo/broken") return sendJSON(res, 500, { error: "the server is down" });
     // Progress lives in progress.json next to this file, so every browser shares it.
     if (req.method === "GET" && url.pathname === "/api/progress") {
       if (!existsSync(PROGRESS_FILE)) return sendJSON(res, 200, {});
