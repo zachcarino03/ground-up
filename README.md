@@ -30,7 +30,7 @@ Then open http://localhost:3000.
 14. Professional practice (testing, checking AI code, reading codebases, code review, PRs)
 15. The tech world (AWS, Docker, Jira/Agile, security, system design, AI)
 
-- **Warm-ups → challenge**: coding lessons start with 2 easy warm-ups.
+- **10 exercises per lesson**: every coding, web and SQL lesson has 2 warm-ups, 7 practice exercises, then the challenge. Every quiz has 10 questions.
 - **Instant checks**: code runs in the browser and gets tested on the spot.
 - **Hands-on Git**: command line, Git and GitHub lessons happen in `~/ground-up-practice`; the server checks your work with read-only commands.
 - **AI tutor**: knows your lesson, your code and what you've learned so far. Gives hints, not answers.
@@ -40,4 +40,6 @@ Then open http://localhost:3000.
 ## Files
 
 - `index.html`: the whole course (lessons, editor, tutor UI)
+- `exercises.js`: the practice exercises and extra quiz questions
 - `server.js`: tiny local server that serves the page and talks to Claude Code
+- `dev/`: checks that every exercise passes with a correct answer (dev only, needs Playwright)

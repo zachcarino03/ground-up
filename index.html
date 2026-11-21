@@ -1369,6 +1369,11 @@ Object.assign(WARMUPS, {
         { desc: "Uses continue", fn: 'return /\\bcontinue\\b/.test(code);' }] },
   ],
 });
+/* Extra quiz questions from exercises.js: every quiz gets 10. */
+for (const l of LESSONS) {
+  const more = window.EXTRA_QUESTIONS && window.EXTRA_QUESTIONS[l.id];
+  if (l.type === "quiz" && more) l.questions = l.questions.concat(more);
+}
 const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
 
 /* ---------------------------------------------------------------
@@ -1704,6 +1709,19 @@ function consoleHTML(run) {
   return h;
 }
 
+/* Show quiz options in a mixed-up order (the same order every time for a question), so the right answer isn't always first. */
+function shuffledOrder(q) {
+  let h = 2166136261;
+  for (const ch of q.q) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const order = q.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 function renderLesson() {
   if (state.current === "homework") return renderHomeworkNew();
   if (findHomework(state.current)) return renderHomework(findHomework(state.current));
@@ -1727,7 +1745,7 @@ function renderLesson() {
     h += l.questions.map((q, qi) => {
       const picked = qs[qi];
       const solved = picked === q.answer;
-      return '<div class="q"><h3>' + esc(q.q) + '</h3><div class="opts">' + q.options.map((o, oi) => {
+      return '<div class="q"><h3>' + esc(q.q) + '</h3><div class="opts">' + shuffledOrder(q).map(oi => [q.options[oi], oi]).map(([o, oi]) => {
         let cls = "opt-btn";
         if (picked === oi) cls += oi === q.answer ? " right" : " wrong";
         return '<button class="' + cls + '" data-q="' + qi + '" data-o="' + oi + '"' + (solved ? " disabled" : "") + ">" + esc(o) + "</button>";
