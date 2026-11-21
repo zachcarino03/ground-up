@@ -196,6 +196,13 @@ details.assignment .prose { margin-top: 10px; font-size: 15px; }
 .hw-fb { align-items: flex-start; }
 .hw-fb .prose { font-size: 14.5px; margin-top: 6px; }
 .hw-fb .prose p { margin: 0 0 4px; }
+.steps-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.steps-label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pill-step { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-family: var(--font-mono); color: var(--muted); display: grid; place-items: center; padding: 0; }
+.pill-step:hover { border-color: var(--muted); }
+.pill-step.on { border: 2px solid var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.pill-step.done { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.pill-step.main:not(.done) { color: var(--warn); }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: -10px; }
 .step { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
 .step .dot { width: 20px; height: 20px; font-size: 11px; font-family: var(--font-mono); }
@@ -348,6 +355,7 @@ textarea.code::placeholder { color: var(--code-dim); }
 </div>
 <div id="modalRoot"></div>
 
+<script src="/exercises.js"></script>
 <script>
 /* ---------------------------------------------------------------
    Curriculum
@@ -1738,12 +1746,14 @@ function renderLesson() {
     const exs = exercisesOf(l);
     const ex = currentEx(l);
     const run = lastRun[ex.key];
+    const exI = exs.findIndex(e => e.key === ex.key);
     if (exs.length > 1 || !l.type) {
-      h += '<div class="steps" role="tablist" aria-label="Exercises">' + exs.map((e, i) =>
-        '<button class="step' + (e.key === ex.key ? " on" : "") + (exDone(l, e) ? " done" : "") + '" role="tab" aria-selected="' + (e.key === ex.key) + '" data-act="go-ex" data-i="' + i + '"><span class="dot">' + (exDone(l, e) ? "✓" : i + 1) + "</span>" + esc(e.label) + "</button>").join("") +
-        '<button class="step more" data-act="practice">+ Another exercise</button></div>';
+      const doneN = exs.filter(e => exDone(l, e)).length;
+      h += '<div class="steps" role="tablist" aria-label="Exercises"><span class="steps-label">Exercises <b>' + doneN + "/" + exs.length + "</b></span>" + exs.map((e, i) =>
+        '<button class="pill-step' + (e.key === ex.key ? " on" : "") + (exDone(l, e) ? " done" : "") + (e.main ? " main" : "") + '" role="tab" title="' + esc(e.label) + '" aria-label="' + esc(e.label) + (exDone(l, e) ? ", done" : "") + '" aria-selected="' + (e.key === ex.key) + '" data-act="go-ex" data-i="' + i + '">' + (exDone(l, e) ? "✓" : e.main ? "★" : i + 1) + "</button>").join("") +
+        (!l.type ? '<button class="step more" data-act="practice">+ Another</button>' : "") + "</div>";
     }
-    h += '<div class="task"><div class="task-label">' + (exs.length > 1 ? esc(ex.label) : "Your turn") + '</div><div class="prose">' + md(ex.task) + "</div>" +
+    h += '<div class="task"><div class="task-label">' + (exs.length > 1 ? esc(ex.label) + ' <span class="n">' + (exI + 1) + " of " + exs.length + "</span>" : "Your turn") + '</div><div class="prose">' + md(ex.task) + "</div>" +
       (l.tables ? '<div class="tables"><span>Tables</span><pre>' + esc(l.tables) + "</pre></div>" : "") + checksHTML(ex, run) + "</div>";
     const code = state.code[ex.key] !== undefined ? state.code[ex.key] : (ex.starter || "");
     h += '<div class="workbench"><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true">1</pre>' +
@@ -1793,7 +1803,10 @@ function exercisesOf(l) {
   if (l.type === "quiz" || l.type === "terminal") return [];
   const main = { key: l.id, label: "Challenge", task: l.task, starter: l.starter, exports: l.exports, tests: l.tests, main: true };
   if (l.type === "ai") return [main];
-  return (WARMUPS[l.id] || []).map((w, i) => Object.assign({ key: l.id + "#w" + (i + 1), label: "Warm-up " + (i + 1) }, w)).concat(main);
+  const practice = (window.PRACTICE && window.PRACTICE[l.id]) || [];
+  return (WARMUPS[l.id] || []).map((w, i) => Object.assign({ key: l.id + "#w" + (i + 1), label: "Warm-up " + (i + 1) }, w))
+    .concat(practice.map((p, i) => Object.assign({ key: l.id + "#p" + (i + 1), label: "Practice " + (i + 1) }, p)))
+    .concat(main);
 }
 function exDone(l, e) { return !!(state.exDone && state.exDone[e.key]) || (e.main && !!state.done[l.id]); }
 function currentEx(l) {
@@ -1824,7 +1837,7 @@ function feedbackHTML(l) {
       const exs = exercisesOf(l);
       const i = exs.findIndex(e => e.key === ex.key);
       const nxt = exs[i + 1];
-      return '<div class="banner ok"><p><strong>Nice, warm-up done.</strong>+5 XP. ' + (nxt ? "Next up: " + esc(nxt.label) + "." : "") + '</p><div class="actions">' +
+      return '<div class="banner ok"><p><strong>Nice, ' + esc(ex.label.toLowerCase()) + ' done.</strong>+5 XP. ' + (nxt ? "Next up: " + esc(nxt.label) + "." : "") + '</p><div class="actions">' +
         (nxt ? '<button class="btn primary" data-act="go-ex" data-i="' + (i + 1) + '">' + esc(nxt.label) + " →</button>" : "") + "</div></div>";
     }
     const f = state.attempts[ex.key] || 0;
@@ -1947,6 +1960,11 @@ async function doRun() {
     renderLesson();
     $("#main").scrollTop = y;
   } else $("#feedback").innerHTML = feedbackHTML(l);
+  if (run.passed && !ex.main) {
+    state.exIdx = state.exIdx || {};
+    state.exIdx[l.id] = exercisesOf(l).findIndex(e => e.key === ex.key);
+    const y = $("#main").scrollTop; renderLesson(); $("#main").scrollTop = y;
+  }
   if (run.passed) $("#feedback").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -1966,19 +1984,20 @@ async function doWebRun(l) {
   const btn = document.querySelector('[data-act="run"]');
   btn.disabled = true; btn.textContent = "Running…";
   await loadFrame(frame, code);
-  await new Promise(r => setTimeout(r, l.wait || 300));
+  const ex = currentEx(l);
+  await new Promise(r => setTimeout(r, ex.wait || l.wait || 300));
   const doc = frame.contentDocument, win = frame.contentWindow;
   const logs = (win.__logs || []).slice();
   const errors = (win.__errors || []).slice();
   const AF = Object.getPrototypeOf(async function () {}).constructor;
   const results = [];
-  for (const t of l.tests) {
+  for (const t of ex.tests) {
     try { const r = await new AF("doc", "win", "logs", "code", t.fn)(doc, win, logs, code); results.push({ ok: r === true, msg: typeof r === "string" ? r : "" }); }
     catch (e) { results.push({ ok: false, msg: e.name + ": " + e.message }); }
   }
   const run = { logs, results, error: errors.length ? { name: "Error", message: errors[0], line: null } : null };
   run.passed = !run.error && results.every(r => r.ok);
-  finishRun(l, currentEx(l), run);
+  finishRun(l, ex, run);
   btn.disabled = false; btn.textContent = "Run & check";
   showPreview(code); // fresh copy of the page to play with
 }
@@ -2025,7 +2044,7 @@ async function doSqlRun(l) {
     const { db, res, error } = await runSql(l, code);
     const results = [];
     if (!error) {
-      for (const t of l.tests) {
+      for (const t of currentEx(l).tests) {
         try { const r = new Function("res", "db", "code", t.fn)(res, db, code); results.push({ ok: r === true, msg: typeof r === "string" ? r : "" }); }
         catch (e) { results.push({ ok: false, msg: e.message }); }
       }
@@ -2038,8 +2057,16 @@ async function doSqlRun(l) {
 }
 
 /* Shared: record a run, update checks, console and feedback. */
+function markPassed(l, ex) {
+  if (ex.main) return complete(l);
+  if (exDone(l, ex)) return;
+  state.exDone = state.exDone || {};
+  state.exDone[ex.key] = true;
+  state.xp = (state.xp || 0) + 5;
+  renderHeader();
+}
 function finishRun(l, ex, run) {
-  if (run.passed) complete(l); else state.attempts[ex.key] = (state.attempts[ex.key] || 0) + 1;
+  if (run.passed) markPassed(l, ex); else state.attempts[ex.key] = (state.attempts[ex.key] || 0) + 1;
   scheduleSave();
   lastRun[ex.key] = run;
   $("#console").innerHTML = l.type === "sql" ? sqlResultHTML(run) : consoleHTML(run);

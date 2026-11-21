@@ -207,6 +207,11 @@ const server = http.createServer(async (req, res) => {
       res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style></head><body>' + readFileSync(path.join(here, "index.html"), "utf8") + "</body></html>");
       return;
     }
+    if (req.method === "GET" && url.pathname === "/exercises.js") {
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" });
+      res.end(readFileSync(path.join(here, "exercises.js"), "utf8"));
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/api/status") return sendJSON(res, 200, { ai: claudeFound });
     const check = url.pathname.match(/^\/api\/check\/([a-z-]+)$/);
     if (req.method === "POST" && check) {
