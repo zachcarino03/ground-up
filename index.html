@@ -194,6 +194,10 @@ details.assignment .prose { margin-top: 10px; font-size: 15px; }
 .hw-step .try { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
 .hw-step .hint { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
 .hw-fb { align-items: flex-start; }
+.hw-ex .example-head { gap: 8px; flex-wrap: wrap; }
+.hw-ex .example-head .btn { background: transparent; color: var(--code-fg); border-color: rgba(255,255,255,.18); }
+.hw-ex .out { white-space: pre-wrap; }
+.hw-ex .out-label { color: var(--code-dim); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .hw-fb .prose { font-size: 14.5px; margin-top: 6px; }
 .hw-fb .prose p { margin: 0 0 4px; }
 .steps-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
@@ -2507,15 +2511,15 @@ async function makeHomework() {
     "Language: " + (hwState.language === "auto" ? "use the language the paper asks for. If it doesn't say, use JavaScript." : hwState.language + ".") + "\n" +
     (hwState.note.trim() ? "The student says: " + hwState.note.trim() + "\n" : "") +
     "\nDo this:\n1. Transcribe the activity exactly as written.\n2. Break building the solution into 3-8 small steps, in the order they'd actually write the code. Each step adds one idea and ends with something they can run and check. If the activity uses something they haven't learned, add a step that teaches it simply.\n" +
-    "\nFor each step:\n- title: 3-6 words\n- goal: one sentence, what to build in this step\n- why: 1-3 short sentences on the idea behind it, in plain casual words. Define any term.\n- try: what they should type or try themselves, described in words, no code\n- hint: a nudge (which keyword or function to use), no full code\n- code: the whole program so far, in a markdown code block, with the new lines marked with a short comment like `# new` or `// new`\n- check: how to know it works: what to run and the exact output to expect\n" +
-    "\nIf the photos aren't readable or aren't a coding activity, return {\"error\": \"short friendly reason\"}.\nOtherwise return ONLY JSON: {\"title\": \"2-5 words\", \"language\": \"e.g. Python\", \"assignment\": \"the transcription\", \"concepts\": [\"2-6 short concept names\"], \"steps\": [{\"title\", \"goal\", \"why\", \"try\", \"hint\", \"code\", \"check\"}]}";
+    "\nFor each step:\n- title: 3-6 words\n- goal: one sentence, what to build in this step\n- why: 1-3 short sentences on the idea behind it, in plain casual words. Define any term.\n- try: what they should type or try themselves, described in words, no code\n- hint: a nudge (which keyword or function to use), no full code\n- example: a SHORT runnable example (3-10 lines, plain code, no markdown fences) in the same language that uses the SAME idea in a DIFFERENT situation. Example: if the step loops to print a times table, show a loop that adds up prices. It must not solve their step.\n- exampleOutput: exactly what the example prints\n- code: the whole program so far, in a markdown code block, with the new lines marked with a short comment like `# new` or `// new`\n- check: how to know it works: what to run and the exact output to expect\n" +
+    "\nIf the photos aren't readable or aren't a coding activity, return {\"error\": \"short friendly reason\"}.\nOtherwise return ONLY JSON: {\"title\": \"2-5 words\", \"language\": \"e.g. Python\", \"assignment\": \"the transcription\", \"concepts\": [\"2-6 short concept names\"], \"steps\": [{\"title\", \"goal\", \"why\", \"example\", \"exampleOutput\", \"try\", \"hint\", \"code\", \"check\"}]}";
   try {
     const r = await s.json(prompt, { cache: false, effort: "medium", photos: hwState.photos.map(p => ({ media_type: p.media_type, data: p.data })) });
     if (r.error || !Array.isArray(r.steps) || !r.steps.length) throw new Error(r.error || "Couldn't turn that into steps. Try a clearer photo.");
     const hw = {
       id: "hw-" + Date.now(), created: Date.now(), title: String(r.title || "School activity"), language: String(r.language || "JavaScript"),
       assignment: String(r.assignment || ""), concepts: (r.concepts || []).map(String).slice(0, 6),
-      steps: r.steps.slice(0, 8).map(st => ({ title: String(st.title || "Step"), goal: String(st.goal || ""), why: String(st.why || ""), try: String(st.try || ""), hint: String(st.hint || ""), code: String(st.code || ""), check: String(st.check || "") })),
+      steps: r.steps.slice(0, 8).map(st => ({ title: String(st.title || "Step"), goal: String(st.goal || ""), why: String(st.why || ""), try: String(st.try || ""), hint: String(st.hint || ""), code: String(st.code || ""), check: String(st.check || ""), example: stripFence(st.example), exampleOutput: stripFence(st.exampleOutput) })),
       unlocked: 1, done: {}, shown: {}, code: "", feedback: null,
     };
     state.homework = (state.homework || []).concat(hw).slice(-15);
@@ -2546,6 +2550,7 @@ function renderHomework(hw) {
     return '<li class="hw-step' + (hw.done[i] ? " done" : "") + '"><div class="hw-step-head"><span class="dot">' + (hw.done[i] ? "✓" : i + 1) + "</span><b>" + esc(st.title) + "</b></div>" +
       '<p class="goal">' + inline(esc(st.goal)) + "</p>" +
       '<div class="why"><span>Why</span>' + md(st.why) + "</div>" +
+      hwExampleHTML(hw, st, i) +
       '<div class="try"><span>Your turn</span>' + md(st.try) + "</div>" +
       (sh.hint ? '<div class="hint"><span>Hint</span>' + md(st.hint) + "</div>" : "") +
       (sh.code ? '<div class="hw-code"><span>Code so far</span>' + md(st.code) + "</div>" : "") +
@@ -2574,6 +2579,37 @@ function renderHomework(hw) {
   }
   renderQuick();
 }
+const hwExBusy = new Set();
+function stripFence(t) { return String(t || "").replace(/^\s*```[a-zA-Z+#]*\n?/, "").replace(/\n?```\s*$/, "").trim(); }
+function hwExampleHTML(hw, st, i) {
+  if (hwExBusy.has(hw.id + ":" + i)) return '<div class="example hw-ex"><div class="example-head"><span class="loading-dots">Writing a similar example</span></div></div>';
+  if (!st.example) return '<div class="actions-row"><button class="btn small" data-act="hw-example" data-i="' + i + '">Show a similar example</button></div>';
+  const js = hwLang(hw) === "javascript";
+  return '<div class="example hw-ex"><div class="example-head"><span>similar example · same idea, different situation</span><div class="actions-row">' +
+    (js ? '<button class="btn small" data-act="hw-run-example" data-i="' + i + '">Run it</button>' : "") +
+    '<button class="btn small" data-act="hw-example" data-again="1" data-i="' + i + '">Another one</button></div></div>' +
+    "<pre>" + esc(st.example) + "</pre>" +
+    (js ? '<div class="out" id="hwOut' + i + '" hidden></div>' : st.exampleOutput ? '<div class="out"><span class="out-label">prints</span>\n' + esc(st.exampleOutput) + "</div>" : "") + "</div>";
+}
+async function hwExample(hw, i, again) {
+  const s = await getSample();
+  if (!s) { aiAvailable = false; renderMsgs(); return; }
+  const st = hw.steps[i];
+  hwExBusy.add(hw.id + ":" + i); renderHomeworkKeep(hw);
+  const prompt = "A student is building a school coding activity step by step, in " + hw.language + ".\nThe activity: " + hw.assignment +
+    "\nThe step they're on: " + st.title + ". Goal: " + st.goal + "\nThe idea behind it: " + st.why +
+    (again && st.example ? "\nThey already saw this example, so make a DIFFERENT one:\n" + st.example : "") +
+    "\n\nWrite ONE short runnable example (3-10 lines) in " + hw.language + " that uses the SAME idea in a DIFFERENT, everyday situation, so they can see the pattern. It must NOT solve their step or their activity. Keep it beginner-friendly, with a short comment or two.\n" +
+    "Return ONLY JSON: {\"example\": \"the code, no markdown fences\", \"exampleOutput\": \"exactly what it prints\"}";
+  try {
+    const r = await s.json(prompt, { cache: false });
+    if (r && r.example) { st.example = stripFence(r.example); st.exampleOutput = stripFence(r.exampleOutput); }
+  } catch (e) { pushNote("Couldn't write an example. Try again."); }
+  hwExBusy.delete(hw.id + ":" + i);
+  scheduleSave();
+  if (findHomework(state.current) === hw) renderHomeworkKeep(hw);
+}
+function renderHomeworkKeep(hw) { const y = $("#main").scrollTop; renderHomework(hw); $("#main").scrollTop = y; }
 function hwFeedbackHTML(hw) {
   const f = hw.feedback;
   if (!f) return "";
@@ -2618,6 +2654,11 @@ function homeworkAction(act, t) {
   else if (act === "hw-ask") { hw.focus = i; ask("I'm on step " + (i + 1) + " (\"" + hw.steps[i].title + "\"). Can you explain it a different way, and help me figure out what to type?"); }
   else if (act === "hw-run") { (async () => { const r = await runCode($("#code").value, { tests: [] }); hw.lastRun = r; $("#console").innerHTML = consoleHTML(r); })(); }
   else if (act === "hw-check") hwCheck(hw);
+  else if (act === "hw-example") hwExample(hw, i, !!t.dataset.again);
+  else if (act === "hw-run-example") {
+    const out = $("#hwOut" + i); out.hidden = false; out.textContent = "running…";
+    runCode(hw.steps[i].example, { tests: [] }).then(r => { out.textContent = (r.logs || []).join("\n") + (r.error ? (r.logs && r.logs.length ? "\n" : "") + r.error.name + ": " + r.error.message : "") || "(nothing printed)"; });
+  }
   else if (act === "hw-delete") { state.homework = state.homework.filter(x => x.id !== hw.id); scheduleSave(); go("homework"); }
 }
 
