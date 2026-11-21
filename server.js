@@ -259,6 +259,16 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on("error", err => {
+  if (err.code === "EADDRINUSE") {
+    console.log(`\n  Port ${PORT} is already in use. The course is probably still running in another terminal.`);
+    console.log("  Stop it there with Control + C, or run:  kill $(lsof -ti :" + PORT + ")");
+    console.log("  Then start it again.\n");
+    process.exit(1);
+  }
+  throw err;
+});
+
 server.listen(PORT, HOST, () => {
   console.log(`\n  Ground Up is running → http://localhost:${PORT}\n`);
   console.log(claudeFound
