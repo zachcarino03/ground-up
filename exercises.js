@@ -50,7 +50,7 @@
         ...(o.checks || [])] };
     },
   };
-  const U = { log: ["console\\.log", "console.log"], tmpl: ["\\$\\{", "a template literal"], sw: ["switch\\s*\\(", "a switch"] };
+  const U = { for: ["for\\s*\\(", "a for loop"], wh: ["while\\s*\\(", "while"], dw: ["do\\s*\\{[\\s\\S]*\\}\\s*while\\s*\\(", "do...while"], brk: ["\\bbreak\\b", "break"], cont: ["\\bcontinue\\b", "continue"], forof: ["for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\b", "for...of"], log: ["console\\.log", "console.log"], tmpl: ["\\$\\{", "a template literal"], sw: ["switch\\s*\\(", "a switch"] };
 
   window.PRACTICE = {
     /* ---------------- The basics ---------------- */
@@ -127,6 +127,63 @@
       P.vary("A calculator: switch on `op` (`\"+\"`, `\"-\"`, `\"*\"`, `\"/\"`) and print the answer for `a` and `b`. Any other `op` prints `bad op`.", "op", [["+", ["12"]], ["-", ["8"]], ["*", ["20"]], ["/", ["5"]], ["%", ["bad op"]]], { starter: 'const a = 10;\nconst b = 2;\nlet op = "+";\n', uses: [U.sw] }),
       P.vary("This prints too much because a `break` is missing. Fix it.", "fruit", [["apple", ["red"]], ["banana", ["yellow"]]], { starter: 'let fruit = "apple";\nswitch (fruit) {\n  case "apple":\n    console.log("red");\n  case "banana":\n    console.log("yellow");\n    break;\n}\n' }),
       P.vary("Switch on `level`: `1` prints `easy`, `2` and `3` print `medium`, `4` prints `hard`, anything else prints `pick 1 to 4`.", "level", [[1, ["easy"]], [2, ["medium"]], [3, ["medium"]], [4, ["hard"]], [0, ["pick 1 to 4"]]], { starter: "let level = 1;\n", uses: [U.sw] }),
+    ],
+    /* ---------------- Loops and lists ---------------- */
+    forloop: [
+      P.out("Use a `for` loop to print 1 to 10.", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], { uses: [U.for] }),
+      P.out("Count down: print 5, 4, 3, 2, 1 with a `for` loop. Start at 5 and use `i--` to go down by 1.", [5, 4, 3, 2, 1], { uses: [U.for] }),
+      P.out("Print the odd numbers from 1 to 9.", [1, 3, 5, 7, 9], { uses: [U.for] }),
+      P.vary("Print the times table for `n`, from `n x 1` to `n x 5`, like `3 x 1 = 3`.", "n", [[3, ["3 x 1 = 3", "3 x 2 = 6", "3 x 3 = 9", "3 x 4 = 12", "3 x 5 = 15"]], [7, ["7 x 1 = 7", "7 x 2 = 14", "7 x 3 = 21", "7 x 4 = 28", "7 x 5 = 35"]]], { starter: "let n = 3;\n", uses: [U.for] }),
+      P.vary("Add up every number from 1 to `n` with a loop, then print the total.", "n", [[5, ["15"]], [10, ["55"]], [1, ["1"]]], { starter: "let n = 5;\n", uses: [U.for] }),
+      P.vary("Print `n` stars on one line, like `*****`. Start with an empty string, add a star with `+=` each round, then print it once at the end.", "n", [[5, ["*****"]], [2, ["**"]]], { starter: "let n = 5;\n", uses: [U.for] }),
+      P.out("FizzBuzz! For 1 to 15, print `Fizz` for multiples of 3, `Buzz` for multiples of 5, `FizzBuzz` for multiples of both, and otherwise the number.", [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"], { uses: [U.for] }),
+    ],
+    whileloop: [
+      P.out("Use `while` to print 1 to 5.", [1, 2, 3, 4, 5], { uses: [U.wh] }),
+      P.vary("Start with `n` at 1. While `n` is less than `limit`, print `n` and then double it.", "limit", [[20, [1, 2, 4, 8, 16]], [5, [1, 2, 4]]], { starter: "let limit = 20;\nlet n = 1;\n", uses: [U.wh] }),
+      P.vary("Savings: you start with `money` and add 10 each week until you have at least 100. Print how many weeks that took.", "money", [[50, ["5"]], [100, ["0"]], [95, ["1"]]], { starter: "let money = 50;\nlet weeks = 0;\n", uses: [U.wh] }),
+      P.vary("Count the digits in `n`: keep doing `n = Math.floor(n / 10)` until it's 0, counting each time. Print the count.", "n", [[12345, ["5"]], [7, ["1"]], [1000, ["4"]]], { starter: "let n = 12345;\nlet digits = 0;\n", uses: [U.wh] }),
+      P.vary("Print `n`. Then, while it's bigger than 1, halve it with `n = Math.floor(n / 2)` and print it again.", "n", [[20, [20, 10, 5, 2, 1]], [3, [3, 1]]], { starter: "let n = 20;\n", uses: [U.wh] }),
+      P.vary("Find the first power of 2 that's bigger than `target`: start `p` at 1, keep doubling it, then print it.", "target", [[100, ["128"]], [1, ["2"]], [64, ["128"]]], { starter: "let target = 100;\nlet p = 1;\n", uses: [U.wh] }),
+      P.vary("This loop never ends. Fix it so it prints 3, 2, 1 and stops.", "n", [[3, [3, 2, 1]], [2, [2, 1]]], { starter: "let n = 3;\nwhile (n > 0) {\n  console.log(n);\n}\n", uses: [U.wh] }),
+    ],
+    dowhile: [
+      P.out("Use `do...while` to print 10, 20, 30.", [10, 20, 30], { uses: [U.dw] }),
+      P.vary("Use `do...while` to count `count` down to 1. Starting at 3, it prints 3, 2, 1.", "count", [[3, [3, 2, 1]], [1, [1]]], { starter: "let count = 3;\n", uses: [U.dw] }),
+      P.vary("Print `n`, then add 5 to it, and repeat while `n` is under 10. A `do...while` always runs once, even if `n` starts big.", "n", [[0, [0, 5]], [50, [50]]], { starter: "let n = 0;\n", uses: [U.dw] }),
+      P.vary("Keep doubling `n` with `do...while` until it's over 100, then print it.", "n", [[3, ["192"]], [200, ["400"]]], { starter: "let n = 3;\n", uses: [U.dw] }),
+      P.vary("Guessing game: add 1 to `guess` each round until it equals `secret`, counting the rounds in `guesses`. Print `guesses`.", "secret", [[5, ["5"]], [1, ["1"]]], { starter: "let secret = 5;\nlet guess = 0;\nlet guesses = 0;\n", uses: [U.dw] }),
+      P.out("Show a menu at least once: use `do...while` with the condition `false` to print `1) Play` and `2) Quit`.", ["1) Play", "2) Quit"], { uses: [U.dw] }),
+      P.vary("Add up the digits of `n` with `do...while`. `n % 10` gives the last digit, and `n = Math.floor(n / 10)` removes it. Print the sum.", "n", [[1234, ["10"]], [5, ["5"]], [909, ["18"]]], { starter: "let n = 1234;\nlet sum = 0;\n", uses: [U.dw] }),
+    ],
+    breakcontinue: [
+      P.out("Loop from 1 to 10, and `break` as soon as you reach 7. Print the numbers before it.", [1, 2, 3, 4, 5, 6], { uses: [U.brk] }),
+      P.out("Loop from 1 to 10, and `continue` past every even number so only odd ones print.", [1, 3, 5, 7, 9], { uses: [U.cont] }),
+      P.vary("Find the first number from 2 upward that divides `n` evenly. Print it, then `break`.", "n", [[15, ["3"]], [49, ["7"]], [13, ["13"]]], { starter: "let n = 15;\n", uses: [U.brk] }),
+      P.out("Loop from 1 to 12, and use `continue` to skip multiples of 3. Print the rest.", [1, 2, 4, 5, 7, 8, 10, 11], { uses: [U.cont] }),
+      P.vary("Add 1, 2, 3 and so on to `total`, and `break` as soon as `total` goes over `limit`. Print the last number you added.", "limit", [[10, ["5"]], [20, ["6"]]], { starter: "let limit = 10;\nlet total = 0;\n", uses: [U.brk] }),
+      P.out("Print the numbers from 1 to 30 that divide evenly by both 2 and 3. Use `continue` to skip the others.", [6, 12, 18, 24, 30], { uses: [U.cont] }),
+      P.vary("Is `n` prime? Loop from 2 to `n - 1`. If any of them divides `n` evenly, it's not prime, so set `isPrime` to false and `break`. Then print `prime` or `not prime`.", "n", [[7, ["prime"]], [9, ["not prime"]], [2, ["prime"]], [15, ["not prime"]]], { starter: "let n = 7;\nlet isPrime = true;\n", uses: [U.brk] }),
+    ],
+    arrays: [
+      P.out("Print the third color. Remember, counting starts at 0.", ["blue"], { starter: 'const colors = ["red", "green", "blue", "pink"];\n', uses: [["colors\\[\\s*2\\s*\\]", "colors[2]"]] }),
+      P.out("Print how many things are in `todo`.", ["3"], { starter: 'const todo = ["wash", "code", "sleep"];\n', uses: [["\\.length", ".length"]] }),
+      P.out("Change the first drink to `\"lemonade\"`, then print the whole array.", ['["lemonade","tea","juice"]'], { starter: 'const drinks = ["water", "tea", "juice"];\n' }),
+      P.out("Add `\"Dee\"` and `\"Eve\"` to the end with `push`, then print `team.length`.", ["5"], { starter: 'const team = ["Ana", "Ben", "Cy"];\n', uses: [["\\.push\\(", ".push"]] }),
+      P.out("`pop()` removes the last item and gives it back. Pop `stack` once, print what you got, then print the array.", ["c", '["a","b"]'], { starter: 'const stack = ["a", "b", "c"];\n', uses: [["\\.pop\\(", ".pop"]] }),
+      P.out("Print the last day using `length - 1`. Then print the second-to-last day.", ["Fri", "Thu"], { starter: 'const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];\n', uses: [["length\\s*-\\s*1", "length - 1"]] }),
+      P.out("Use a `for` loop with an index to print each item with its number, like `1. eggs`.", ["1. eggs", "2. milk", "3. bread"], { starter: 'const shopping = ["eggs", "milk", "bread"];\n', uses: [U.for] }),
+    ],
+    looparrays: [
+      P.out("Use `for...of` to print each animal.", ["cat", "dog", "fox"], { starter: 'const animals = ["cat", "dog", "fox"];\n', uses: [U.forof] }),
+      P.vary("Print the biggest number in `nums`.", "nums", [[[3, 9, 2], ["9"]], [[-5, -1, -8], ["-1"]]], { starter: "const nums = [3, 9, 2];\n" }),
+      P.vary("Count how many numbers in `nums` are even, and print the count.", "nums", [[[1, 2, 3, 4], ["2"]], [[5, 7], ["0"]]], { starter: "const nums = [1, 2, 3, 4];\n" }),
+      P.vary("Print the average of `scores`: add them up, then divide by how many there are.", "scores", [[[80, 90, 100], ["90"]], [[50, 100], ["75"]]], { starter: "const scores = [80, 90, 100];\n" }),
+      P.vary("Make a new array `big` with only the numbers over 10 (use `push`), then print `big`.", "nums", [[[5, 12, 30, 8], ["[12,30]"]], [[1, 2], ["[]"]]], { starter: "const nums = [5, 12, 30, 8];\n" }),
+      P.vary("Put the words together into one sentence with spaces between them, then print it. Build it with a loop, not `.join`.", "words", [[["I", "love", "code"], ["I love code"]], [["hi"], ["hi"]]], { starter: 'const words = ["I", "love", "code"];\n',
+        checks: [{ desc: "Doesn't use .join", fn: 'return !/\\.join\\(/.test(code) || "Build it with a loop instead of .join";' }] }),
+      P.vary("Does `names` have `\"Zach\"` in it? Loop through and print `found` or `not found`. Don't use `.includes`.", "names", [[["Ana", "Zach"], ["found"]], [["Ben"], ["not found"]]], { starter: 'const names = ["Ana", "Zach"];\n',
+        checks: [{ desc: "Doesn't use .includes", fn: 'return !/\\.includes\\(/.test(code) || "Loop through it yourself instead of .includes";' }] }),
     ],
   };
   window.PRACTICE_HELPERS = P;
