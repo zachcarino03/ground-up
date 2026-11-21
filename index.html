@@ -995,6 +995,39 @@ LESSONS.push(
     { q: "What's a good size for a commit?", options: ["One logical change", "A whole week of work", "One character"], answer: 0, why: "Small, focused commits are easy to review and easy to undo." },
   ] },
 );
+/* Switch, do...while, break and continue */
+LESSONS.push(
+{ id: "switch", unit: "u2", title: "Switch",
+  explain: "When you check **one value** against lots of options, a long `if / else if` chain gets messy. A `switch` is cleaner:\n\n```js\nswitch (day) {\n  case \"sat\":\n  case \"sun\":\n    console.log(\"weekend\");\n    break;\n  case \"mon\":\n    console.log(\"ugh\");\n    break;\n  default:\n    console.log(\"weekday\");\n}\n```\n\n- Each `case` is one possible value. It compares with `===`\n- `break` stops it. Forget it and the code **falls through** into the next case too\n- `default` runs if nothing matched, like `else`",
+  example: 'const light = "yellow";\nswitch (light) {\n  case "green":\n    console.log("go");\n    break;\n  case "yellow":\n    console.log("slow down");\n    break;\n  default:\n    console.log("stop");\n}',
+  task: 'Use a `switch` on `grade` to print: `"A"` → `excellent`, `"B"` → `good`, `"C"` → `okay`, and anything else → `see me after class`.',
+  starter: 'let grade = "B";\n',
+  tests: [
+    { desc: "Uses a switch", fn: 'return /switch\\s*\\(/.test(code) || "Use switch (grade) { ... }";' },
+    { desc: 'grade "A" prints excellent', fn: 'const r = rerun("grade", "A"); return (r.length === 1 && r[0] === "excellent") || "Printed: " + r.join(", ") + (r.length > 1 ? ". Missing a break?" : "");' },
+    { desc: 'grade "B" prints good, "C" prints okay', fn: 'const b = rerun("grade", "B"), c = rerun("grade", "C"); return (b.join() === "good" && c.join() === "okay") || "Printed: " + b.join(", ") + " / " + c.join(", ");' },
+    { desc: 'Anything else prints see me after class', fn: 'const r = rerun("grade", "F"); return r.join() === "see me after class" || "Printed: " + r.join(", ") + ". Use default:";' },
+  ] },
+{ id: "dowhile", unit: "u3", title: "Do...while",
+  explain: "A `do...while` loop is like `while`, but it checks the condition **after** each round. So it always runs **at least once**.\n\n```js\nlet tries = 0;\ndo {\n  tries++;\n  console.log(\"try\", tries);\n} while (tries < 3);\n```\n\nUse it when you do something first, then decide whether to repeat: asking for a password until it's right, or rolling a dice until you get a 6.\n\n`Math.random()` gives a random decimal between 0 and 1. `Math.floor(Math.random() * 6) + 1` turns that into a dice roll from 1 to 6.",
+  example: 'const n = 10;\nwhile (n < 5) {\n  console.log("while ran");          // never runs\n}\ndo {\n  console.log("do...while ran once"); // runs once anyway\n} while (n < 5);',
+  task: "Roll a dice until you get a 6, using `do...while`. Each round: roll with `Math.floor(Math.random() * 6) + 1`, print the roll, and add 1 to a `let rolls` counter. After the loop, print `Got a 6 after N rolls`.",
+  starter: "let rolls = 0;\nlet roll;\n", exports: ["rolls"],
+  tests: [
+    { desc: "Uses do...while", fn: 'return (/\\bdo\\s*\\{/.test(code) && /\\}\\s*while\\s*\\(/.test(code)) || "Use do { ... } while (...);";' },
+    { desc: "Every roll is printed, and the last one is 6", fn: 'const rolls = logs.slice(0, -1); if (!rolls.length) return "Print each roll"; if (!rolls.every(x => /^[1-6]$/.test(x))) return "Rolls should be numbers 1 to 6. Got: " + rolls.join(", "); return rolls[rolls.length - 1] === "6" || "The last roll should be 6";' },
+    { desc: "Ends with Got a 6 after N rolls", fn: 'const last = logs[logs.length - 1] || ""; const n = (last.match(/^Got a 6 after (\\d+) rolls$/) || [])[1]; if (!n) return "Last line was: " + last; return (Number(n) === ex.rolls && Number(n) === logs.length - 1) || "N should be how many rolls you printed";' },
+  ] },
+{ id: "breakcontinue", unit: "u3", title: "break and continue",
+  explain: "Two ways to change a loop from the inside:\n\n- `break` stops the whole loop right now\n- `continue` skips the rest of **this** round and jumps to the next one\n\n```js\nfor (let i = 1; i <= 10; i++) {\n  if (i === 3) continue; // skip 3\n  if (i === 6) break;    // stop at 6\n  console.log(i);        // prints 1, 2, 4, 5\n}\n```\n\nUse `break` when you've found what you were looking for, and `continue` to skip things you don't care about.",
+  example: 'for (let i = 1; i <= 100; i++) {\n  if (i * i > 50) {\n    console.log("first square over 50 is", i * i);\n    break;\n  }\n}',
+  task: "Loop from 1 to 20. **Skip** numbers divisible by 3 with `continue`, and **stop** the loop with `break` as soon as you reach a number over 10. Print the numbers that are left.",
+  starter: "",
+  tests: [
+    { desc: "Prints 1, 2, 4, 5, 7, 8, 10", fn: 'return logs.join(",") === "1,2,4,5,7,8,10" || "You printed: " + logs.join(", ");' },
+    { desc: "Uses break and continue", fn: 'return (/\\bbreak\\b/.test(code) && /\\bcontinue\\b/.test(code)) || "Use both break and continue";' },
+  ] },
+);
 /* Order lessons by unit so "next lesson" follows the syllabus. */
 LESSONS.sort((a, b) => UNITS.findIndex(u => u.id === a.unit) - UNITS.findIndex(u => u.id === b.unit));
 (function moveAfter(pairs) {
@@ -1003,7 +1036,7 @@ LESSONS.sort((a, b) => UNITS.findIndex(u => u.id === a.unit) - UNITS.findIndex(u
     const [l] = LESSONS.splice(i, 1);
     LESSONS.splice(LESSONS.findIndex(x => x.id === after) + 1, 0, l);
   }
-})([["async", "js-recursion"], ["tools", "gh-ignore"]]);
+})([["async", "js-recursion"], ["tools", "gh-ignore"], ["dowhile", "whileloop"], ["breakcontinue", "dowhile"]]);
 
 /* ---------------------------------------------------------------
    Warm-up exercises: 2 easy steps before each lesson's main challenge.
@@ -1289,6 +1322,39 @@ Object.assign(WARMUPS, {
       tests: [
         { desc: "GET /hello returns 200 hi", fn: 'if (typeof ex.handle !== "function") return "No handle function found"; const r = ex.handle({ method: "GET", path: "/hello" }) || {}; return (r.status === 200 && r.body === "hi") || "Returned " + JSON.stringify(r);' },
         { desc: "POST /hello returns 405", fn: 'const r = ex.handle({ method: "POST", path: "/hello" }) || {}; return r.status === 405 || "Returned " + JSON.stringify(r);' }] },
+  ],
+});
+Object.assign(WARMUPS, {
+  switch: [
+    { task: 'Use a `switch` on `animal`: print `woof` for `"dog"` and `meow` for `"cat"`. Remember `break` after each case.', starter: 'let animal = "dog";\n',
+      tests: [
+        { desc: "Uses a switch", fn: 'return /switch\\s*\\(/.test(code) || "Use switch (animal) { ... }";' },
+        { desc: "dog prints only woof", fn: 'const r = rerun("animal", "dog"); return r.join() === "woof" || "Printed: " + r.join(", ") + (r.length > 1 ? ". Missing a break?" : "");' },
+        { desc: "cat prints meow", fn: 'const r = rerun("animal", "cat"); return r.join() === "meow" || "Printed: " + r.join(", ");' }] },
+    { task: "Use a `switch` with a `default`: print `one` for `1`, `two` for `2`, and `lots` for anything else.", starter: "let num = 7;\n",
+      tests: [
+        { desc: "1 prints one, 2 prints two", fn: 'const a = rerun("num", 1), b = rerun("num", 2); return (a.join() === "one" && b.join() === "two") || "Printed: " + a.join(", ") + " / " + b.join(", ");' },
+        { desc: "7 prints lots, using default", fn: 'if (!code.includes("default")) return "Use default:"; const r = rerun("num", 7); return r.join() === "lots" || "Printed: " + r.join(", ");' }] },
+  ],
+  dowhile: [
+    { task: "Use `do...while` to print `hello` once, with a condition that's never true: `while (false)`.", starter: "",
+      tests: [
+        { desc: "Uses do...while", fn: 'return (/\\bdo\\s*\\{/.test(code) && /\\}\\s*while\\s*\\(/.test(code)) || "Use do { ... } while (false);";' },
+        { desc: "Prints hello exactly once", fn: 'return logs.join(",") === "hello" || "You printed: " + (logs.join(", ") || "nothing");' }] },
+    { task: "Use `do...while` to print 1, 2, 3.", starter: "let count = 1;\n",
+      tests: [
+        { desc: "Uses do...while", fn: 'return (/\\bdo\\s*\\{/.test(code) && /\\}\\s*while\\s*\\(/.test(code));' },
+        { desc: "Prints 1, 2, 3", fn: 'return logs.join(",") === "1,2,3" || "You printed: " + logs.join(", ");' }] },
+  ],
+  breakcontinue: [
+    { task: "Loop from 1 to 10, but `break` when you reach 5. It should print 1, 2, 3, 4.", starter: "",
+      tests: [
+        { desc: "Prints 1, 2, 3, 4", fn: 'return logs.join(",") === "1,2,3,4" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses break", fn: 'return /\\bbreak\\b/.test(code);' }] },
+    { task: "Loop from 1 to 6, and use `continue` to skip 4. It should print 1, 2, 3, 5, 6.", starter: "",
+      tests: [
+        { desc: "Prints 1, 2, 3, 5, 6", fn: 'return logs.join(",") === "1,2,3,5,6" || "You printed: " + logs.join(", ");' },
+        { desc: "Uses continue", fn: 'return /\\bcontinue\\b/.test(code);' }] },
   ],
 });
 const BY_ID =Object.fromEntries(LESSONS.map(l => [l.id, l]));
@@ -2082,6 +2148,7 @@ const LEARNS = {
   "git-repo": "git init, add, commit, status", "git-history": "git log, diff, restore", "git-branches": "git branches, switch and merge", "git-conflicts": "resolving merge conflicts",
   "gh-push": "git remotes, push and pull", "gh-pr": "pull requests on GitHub", "gh-ignore": ".gitignore",
   "web-html": "HTML tags", "web-css": "CSS selectors and properties", "web-dom": "the DOM: querySelector, textContent, addEventListener", "web-forms": "inputs and .value", "web-fetch": "fetch and .json()",
+  switch: "switch / case / break / default", dowhile: "do...while loops", breakcontinue: "break and continue in loops",
   "be-server": "server request handlers", "be-sql": "SQL SELECT, WHERE, ORDER BY", "be-sql2": "SQL JOIN, INSERT, UPDATE, DELETE",
 };
 function scopeLine(l) {
@@ -2102,6 +2169,7 @@ const FORBIDDEN = {
   objects: [/\{\s*["']?\w+["']?\s*:/, "objects"], methods: [/\.map\(|\.filter\(/, ".map / .filter"],
   "js-errors": [/\btry\s*\{|\bthrow\b/, "try / catch"], "js-classes": [/\bclass\s+[A-Z]/, "classes"],
   async: [/\basync\b|\bawait\b|\bPromise\b|setTimeout/, "async code"],
+  switch: [/\bswitch\s*\(/, "switch"], dowhile: [/\bdo\s*\{/, "do...while"], breakcontinue: [/\bcontinue\b/, "continue"],
 };
 function learnedIds(l) {
   const base = (l && l.parent && BY_ID[l.parent]) || l;

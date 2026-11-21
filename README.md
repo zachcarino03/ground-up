@@ -18,9 +18,9 @@ Then open http://localhost:3000.
 
 ## What's inside
 
-63 lessons in 15 units, from your first line of code to working like a software engineer:
+66 lessons in 15 units, from your first line of code to working like a software engineer:
 
-1. The basics · 2. Making decisions · 3. Loops and lists · 4. Functions · 5. Working with data
+1. The basics · 2. Making decisions (incl. switch) · 3. Loops and lists (incl. do...while, break, continue) · 4. Functions · 5. Working with data
 6. More JavaScript (errors, classes, recursion, async, modules)
 7. Think like an engineer (debugging, breaking problems down, Big-O)
 8. Data structures & algorithms (stacks, hash maps, binary search, sorting)
