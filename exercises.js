@@ -60,6 +60,9 @@
   };
   const U = { for: ["for\\s*\\(", "a for loop"], wh: ["while\\s*\\(", "while"], dw: ["do\\s*\\{[\\s\\S]*\\}\\s*while\\s*\\(", "do...while"], brk: ["\\bbreak\\b", "break"], cont: ["\\bcontinue\\b", "continue"], forof: ["for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\b", "for...of"], log: ["console\\.log", "console.log"], map: ["\\.map\\(", ".map"], filter: ["\\.filter\\(", ".filter"], tmpl: ["\\$\\{", "a template literal"], sw: ["switch\\s*\\(", "a switch"] };
 
+  const rec = name => ({ desc: name + " calls itself", fn: "return (code.match(/\\b" + name + "\\s*\\(/g) || []).length >= 2 || " + J(name + " should call itself (that's recursion)") + ";" });
+  const throwsTest = (desc, call) => ({ desc, fn: "try { " + call + "; return \"It didn't throw\"; } catch (e) { return true; }" });
+  const has = (name, kind) => "if (typeof ex." + name + " !== \"function\") return \"No " + name + " " + (kind || "function") + " found\"; ";
   window.PRACTICE = {
     /* ---------------- The basics ---------------- */
     hello: [
@@ -258,6 +261,101 @@
       P.fn("Write `findUser(users, id)` that returns the user with that `id`, or `null` if there isn't one.", "findUser", [[[[{ id: 1, name: "Ana" }, { id: 2, name: "Ben" }], 2], { id: 2, name: "Ben" }], [[[{ id: 1, name: "Ana" }], 9], null]]),
       P.fn("Write `cheapestName(products)` that returns the name of the cheapest product.", "cheapestName", [[[[{ name: "a", price: 9 }, { name: "b", price: 3 }, { name: "c", price: 5 }]], "b"]]),
       P.fn("Write `countIn(products, category)` that counts how many products are in that category.", "countIn", [[[[{ name: "a", category: "snacks" }, { name: "b", category: "drinks" }, { name: "c", category: "snacks" }], "snacks"], 2], [[[{ name: "a", category: "snacks" }], "toys"], 0]]),
+    ],
+    /* ---------------- More JavaScript ---------------- */
+    "js-errors": [
+      P.vary("`JSON.parse` turns text into data, but crashes on bad text. Wrap it in `try`/`catch`: if it works, print the `name`; if not, print `bad data`.", "text", [['{"name":"Ana"}', ["Ana"]], ["oops", ["bad data"]]], { starter: "let text = '{\"name\":\"Ana\"}';\n", uses: [["catch", "catch"]] }),
+      P.raw("Write `safeDivide(a, b)` that **throws** an error if `b` is 0. Otherwise it returns `a / b`.", [
+        { desc: "safeDivide(10, 2) is 5", fn: has("safeDivide") + "return ex.safeDivide(10, 2) === 5;" },
+        throwsTest("safeDivide(1, 0) throws", "ex.safeDivide(1, 0)")], { exports: ["safeDivide"] }),
+      P.raw("Write `getItem(list, i)` that returns `list[i]`, but throws `new Error(\"out of range\")` if `i` is below 0 or not a valid index.", [
+        { desc: 'getItem(["a","b"], 1) is "b"', fn: has("getItem") + 'return ex.getItem(["a", "b"], 1) === "b";' },
+        { desc: "getItem([\"a\"], 5) throws out of range", fn: 'try { ex.getItem(["a"], 5); return "It didn\'t throw"; } catch (e) { return e.message === "out of range" || "The message was: " + e.message; }' },
+        throwsTest("getItem([\"a\"], -1) throws", 'ex.getItem(["a"], -1)')], { exports: ["getItem"] }),
+      P.fn("Write `tryParse(text)` that returns what `JSON.parse(text)` gives, or `null` if it fails.", "tryParse", [[["[1,2]"], [1, 2]], [["nope"], null]]),
+      P.raw("Inside `try`, read `null.length` (which crashes). In `catch (err)`, print `err.message` to see what JavaScript says.", [
+        { desc: "Uses try and catch", fn: 'return (/try\\s*\\{/.test(code) && /catch/.test(code)) || "Use try { ... } catch (err) { ... }";' },
+        { desc: "Prints the error message", fn: 'return /null/.test(logs[0] || "") || "You printed: " + (logs.join(", ") || "nothing");' }]),
+      P.out("`finally` always runs, error or not. In `try`, print `start`, then `throw new Error(\"x\")`. In `catch`, print `caught`. In `finally`, print `cleanup`.", ["start", "caught", "cleanup"], { uses: [["finally", "finally"]] }),
+      P.raw("Write `checkUsername(name)` that throws an error if it's shorter than 3 characters or has a space in it. Otherwise it returns `true`.", [
+        { desc: 'checkUsername("zach") is true', fn: has("checkUsername") + 'return ex.checkUsername("zach") === true;' },
+        throwsTest('checkUsername("al") throws', 'ex.checkUsername("al")'),
+        throwsTest('checkUsername("big zach") throws', 'ex.checkUsername("big zach")')], { exports: ["checkUsername"] }),
+    ],
+    "js-classes": [
+      P.raw("Make a class `Dog`. Its constructor saves `name`, and its method `speak()` returns `NAME says woof`.", [
+        { desc: 'new Dog("Rex").speak() is "Rex says woof"', fn: has("Dog", "class") + 'return new ex.Dog("Rex").speak() === "Rex says woof" || "Returned " + JSON.stringify(new ex.Dog("Rex").speak());' }], { exports: ["Dog"] }),
+      P.raw("Make a class `Counter`. `count` starts at 0, `up()` adds 1, and `reset()` sets it back to 0.", [
+        { desc: "up() twice makes count 2", fn: has("Counter", "class") + "const c = new ex.Counter(); c.up(); c.up(); return c.count === 2 || \"count is \" + c.count;" },
+        { desc: "reset() makes it 0", fn: "const c = new ex.Counter(); c.up(); c.reset(); return c.count === 0;" }], { exports: ["Counter"] }),
+      P.raw("Make a class `Rectangle` whose constructor takes `w` and `h`, with methods `area()` and `perimeter()`.", [
+        { desc: "new Rectangle(3, 4).area() is 12", fn: has("Rectangle", "class") + "return new ex.Rectangle(3, 4).area() === 12;" },
+        { desc: "new Rectangle(3, 4).perimeter() is 14", fn: "return new ex.Rectangle(3, 4).perimeter() === 14;" }], { exports: ["Rectangle"] }),
+      P.raw("Make a class `Player` with a `name`. `score` starts at 0, `addPoints(n)` adds to it, and `summary()` returns `NAME: SCORE pts`.", [
+        { desc: 'Ana with 15 points says "Ana: 15 pts"', fn: has("Player", "class") + 'const p = new ex.Player("Ana"); p.addPoints(10); p.addPoints(5); return p.summary() === "Ana: 15 pts" || "Returned " + JSON.stringify(p.summary());' }], { exports: ["Player"] }),
+      P.raw("Make a class `TodoList`. `items` starts as an empty array, `add(text)` adds to it, and `count()` returns how many there are.", [
+        { desc: "Adding 2 items makes count() 2", fn: has("TodoList", "class") + 'const t = new ex.TodoList(); t.add("a"); t.add("b"); return t.count() === 2;' },
+        { desc: "Each list has its own items", fn: 'const a = new ex.TodoList(), b = new ex.TodoList(); a.add("x"); return b.count() === 0 || "Make items in the constructor with this.items = []";' }], { exports: ["TodoList"] }),
+      P.raw("Make a class `Temperature` whose constructor takes `celsius`, with a method `toFahrenheit()` that returns `celsius * 9 / 5 + 32`.", [
+        { desc: "100°C is 212°F", fn: has("Temperature", "class") + "return new ex.Temperature(100).toFahrenheit() === 212;" },
+        { desc: "0°C is 32°F", fn: "return new ex.Temperature(0).toFahrenheit() === 32;" }], { exports: ["Temperature"] }),
+      P.raw("Make a class `Wallet`. `balance` starts at 0. `add(amount)` throws if `amount` isn't above 0. `spend(amount)` throws if there isn't enough money. Otherwise they change the balance.", [
+        { desc: "add(50), spend(20) leaves 30", fn: has("Wallet", "class") + "const w = new ex.Wallet(); w.add(50); w.spend(20); return w.balance === 30 || \"balance is \" + w.balance;" },
+        throwsTest("add(-5) throws", "new ex.Wallet().add(-5)"),
+        { desc: "Spending too much throws and keeps the balance", fn: "const w = new ex.Wallet(); w.add(10); try { w.spend(99); return \"It didn't throw\"; } catch (e) { return w.balance === 10 || \"balance changed to \" + w.balance; }" }], { exports: ["Wallet"] }),
+    ],
+    "js-recursion": [
+      P.fn("Write `power(base, exp)` with recursion: `base` multiplied by itself `exp` times. `power(x, 0)` is 1.", "power", [[[2, 3], 8], [[5, 0], 1], [[3, 2], 9]], { checks: [rec("power")] }),
+      P.fn("Write `sumList(nums)` with recursion: the first number plus `sumList` of the rest. `nums.slice(1)` gives everything except the first. An empty list sums to 0.", "sumList", [[[[1, 2, 3]], 6], [[[]], 0]], { checks: [rec("sumList")] }),
+      P.fn("Write `reverse(str)` with recursion: `reverse` of everything after the first letter, then the first letter.", "reverse", [[["abc"], "cba"], [[""], ""]], { checks: [rec("reverse")] }),
+      P.fn("Write `fib(n)`: `fib(0)` is 0, `fib(1)` is 1, and every other `fib(n)` is `fib(n - 1) + fib(n - 2)`.", "fib", [[[0], 0], [[1], 1], [[7], 13]], { checks: [rec("fib")] }),
+      P.fn("Write `countDown(n)` that returns an array from `n` down to 1, using recursion. `countDown(0)` is `[]`.", "countDown", [[[3], [3, 2, 1]], [[0], []]], { checks: [rec("countDown")] }),
+      P.fn("Write `depth(folder)`: a folder is `{ folders: [...] }`. A folder with no subfolders has depth 1. Otherwise it's 1 plus the deepest subfolder.", "depth", [[[{ folders: [] }], 1], [[{ folders: [{ folders: [{ folders: [] }] }, { folders: [] }] }], 3]], { checks: [rec("depth")] }),
+      P.fn("Write `flatten(arr)` that turns nested arrays into one flat array. `Array.isArray(x)` tells you if something is an array.", "flatten", [[[[1, [2, [3, 4]], 5]], [1, 2, 3, 4, 5]], [[[]], []]], { checks: [rec("flatten")] }),
+    ],
+    async: [
+      P.fn("Write `async function greetLater(name)` that waits with `await wait(100)`, then returns `Hi, NAME`.", "greetLater", [[["Ana"], "Hi, Ana"]], { async: true, starter: "const wait = ms => new Promise(done => setTimeout(done, ms));\n\n", uses: [["await", "await"]] }),
+      P.fn("Write `async function getName(id)` that awaits `fetchUser(id)` and returns the user's `name`.", "getName", [[[1], "Ana"], [[2], "Ben"]], { async: true, starter: 'function fetchUser(id) {\n  return new Promise(done => setTimeout(() => done({ id, name: id === 1 ? "Ana" : "Ben" }), 50));\n}\n\n' }),
+      P.fn("Write `async function totalPrice(ids)` that awaits `getPrice(id)` for each id (a loop with `await` inside) and returns the total.", "totalPrice", [[[[1, 2, 3]], 60], [[[]], 0]], { async: true, starter: "function getPrice(id) {\n  return new Promise(done => setTimeout(() => done(id * 10), 20));\n}\n\n" }),
+      P.fn("Write `async function safeLoad(id)` that awaits `loadData(id)`, but uses `try`/`catch` to return `\"failed\"` if it throws.", "safeLoad", [[[1], "data 1"], [[0], "failed"]], { async: true, starter: 'async function loadData(id) {\n  if (id === 0) throw new Error("not found");\n  return "data " + id;\n}\n\n', uses: [["catch", "catch"]] }),
+      P.raw("`Promise.all([...])` waits for several things at the same time. Write `async function both()` that loads `getA()` and `getB()` together and returns `[a, b]`. Each takes 100ms, so together should take about 100ms, not 200.", [
+        { desc: 'Returns ["A", "B"]', fn: has("both") + 'const r = await ex.both(); return JSON.stringify(r) === \'["A","B"]\' || "Returned " + JSON.stringify(r);' },
+        { desc: "Runs them at the same time", fn: "const t = Date.now(); await ex.both(); const ms = Date.now() - t; return ms < 170 || \"Took \" + ms + \"ms. Use Promise.all\";" }],
+        { exports: ["both"], starter: 'const wait = ms => new Promise(done => setTimeout(done, ms));\nasync function getA() { await wait(100); return "A"; }\nasync function getB() { await wait(100); return "B"; }\n\n' }),
+      P.out("Timers run later, even with 0ms. Run this first and look at the order. Then change it so it prints `first`, `second`, `third`.", ["first", "second", "third"], { starter: 'setTimeout(() => console.log("second"), 0);\nconsole.log("first");\nconsole.log("third");\n' }),
+      P.fn("`flaky()` fails the first 2 times, then works. Write `async function tryThree()` that calls it up to 3 times, returning the result as soon as it works, or `\"gave up\"` if all 3 fail.", "tryThree", [[[], "ok"]], { async: true, starter: 'let calls = 0;\nasync function flaky() {\n  calls++;\n  if (calls < 3) throw new Error("fail");\n  return "ok";\n}\n\n' }),
+    ],
+    /* ---------------- Think like an engineer ---------------- */
+    debugging: [
+      P.fn("This should add up the prices, but it returns `NaN`. Find the bug and fix it.", "total", [[[[{ price: 2 }, { price: 3 }]], 5], [[[]], 0]], { starter: "function total(items) {\n  let sum;\n  for (const it of items) sum += it.price;\n  return sum;\n}\n" }),
+      P.fn("This crashes with a ReferenceError. Read the error and fix it.", "greet", [[["Ana"], "Hi, Ana"]], { starter: 'function greet(name) {\n  return "Hi, " + nme;\n}\n' }),
+      P.fn("`isEven` gives the wrong answers. Fix the logic.", "isEven", [[[4], true], [[7], false], [[0], true]], { starter: "function isEven(n) {\n  return n % 2 === 1;\n}\n" }),
+      P.fn("This always misses the last number. Find the off-by-one bug.", "sumAll", [[[[1, 2, 3]], 6], [[[5]], 5]], { starter: "function sumAll(nums) {\n  let t = 0;\n  for (let i = 0; i < nums.length - 1; i++) t += nums[i];\n  return t;\n}\n" }),
+      P.fn("This crashes with a TypeError when a user has no address. Make it return `\"no address\"` in that case.", "city", [[[{ address: { city: "Cebu" } }], "Cebu"], [[{ name: "Bo" }], "no address"]], { starter: "function city(user) {\n  return user.address.city;\n}\n" }),
+      P.fn("Everyone is an admin here. There's a classic `=` vs `===` bug. Fix it.", "isAdmin", [[["user"], false], [["admin"], true]], { starter: 'function isAdmin(role) {\n  if (role = "admin") return true;\n  return false;\n}\n' }),
+      P.fn("`average([2, 4])` returns 12 instead of 3. Add a `console.log` inside the loop to see what `t` really is, then fix it.", "average", [[[[2, 4]], 3], [[[1, 2, 3]], 2]], { starter: 'function average(nums) {\n  let t = "";\n  for (const n of nums) t += n;\n  return t / nums.length;\n}\n' }),
+    ],
+    breakdown: [
+      P.fn("Write `capitalizeWords(str)` that capitalizes the first letter of every word. Plan it first: split into words, fix each one, join them back.", "capitalizeWords", [[["hello world"], "Hello World"], [["a"], "A"]]),
+      P.fn("Write `acronym(phrase)` that makes an uppercase acronym from the first letters.", "acronym", [[["as soon as possible"], "ASAP"], [["laugh out loud"], "LOL"]]),
+      P.fn("Write `isAnagram(a, b)`: true if both words use exactly the same letters, ignoring capitals. Plan: lowercase, split, `.sort()`, join, compare.", "isAnagram", [[["listen", "Silent"], true], [["cat", "car"], false]]),
+      P.fn("Write `compress(str)` that counts runs of the same letter: `\"aaabbc\"` becomes `\"a3b2c1\"`.", "compress", [[["aaabbc"], "a3b2c1"], [["x"], "x1"], [[""], ""]]),
+      P.fn("Write `secondLargest(nums)` that returns the second-biggest different number.", "secondLargest", [[[[5, 1, 9, 7]], 7], [[[4, 4, 2]], 2]]),
+      P.fn("Write `caesar(str, shift)`: move each lowercase letter `shift` places down the alphabet, wrapping from z back to a. Leave other characters alone.", "caesar", [[["abc", 1], "bcd"], [["xyz", 2], "zab"], [["hi there", 1], "ij uifsf"]]),
+      P.fn("Write `passwordProblems(pw)` that returns a list of problems, in this order: `\"too short\"` (under 8 characters), `\"needs a number\"`, `\"needs a capital\"`. Return `[]` if it's fine.", "passwordProblems", [[["abc"], ["too short", "needs a number", "needs a capital"]], [["Password1"], []], [["password1"], ["needs a capital"]]]),
+    ],
+    bigo: [
+      P.fn("Write `hasPairSum(nums, target)`: true if any two different numbers add up to `target`. Use a Set to do it in one loop.", "hasPairSum", [[[[1, 4, 6], 10], true], [[[1, 2], 10], false], [[[5], 10], false]]),
+      P.fn("Write `firstRepeat(str)` that returns the first character that shows up a second time, or `null`. Use a Set.", "firstRepeat", [[["abca"], "a"], [["abcb"], "b"], [["abc"], null]]),
+      P.fn("Write `removeDuplicates(nums)` that keeps the first of each number, in order. Use a Set to remember what you've seen.", "removeDuplicates", [[[[1, 2, 1, 3, 2]], [1, 2, 3]], [[[]], []]]),
+      P.fn("Write `commonItems(a, b)` that returns the items of `a` that are also in `b`. Put `b` in a Set first so each check is instant.", "commonItems", [[[[1, 2, 3], [2, 3, 4]], [2, 3]], [[[1], [2]], []]]),
+      P.fn("Write `mostFrequent(nums)` that returns the number that shows up most, in one pass with a Map or object.", "mostFrequent", [[[[3, 1, 3, 2, 3, 1]], 3], [[[7]], 7]]),
+      P.raw("This `includesAll(big, small)` works, but it's slow: a loop inside a loop. Rewrite it with a Set so it stays fast on big lists.", [
+        { desc: "includesAll([1,2,3], [3,1]) is true", fn: has("includesAll") + "return ex.includesAll([1, 2, 3], [3, 1]) === true;" },
+        { desc: "includesAll([1,2], [5]) is false", fn: "return ex.includesAll([1, 2], [5]) === false;" },
+        { desc: "Fast on 20,000 items", fn: "const big = Array.from({ length: 20000 }, (_, i) => i); const t = Date.now(); ex.includesAll(big, big.slice().reverse()); const ms = Date.now() - t; return ms < 120 || \"Took \" + ms + \"ms. Use a Set\";" }],
+        { exports: ["includesAll"], starter: "function includesAll(big, small) {\n  for (const x of small) {\n    let found = false;\n    for (const y of big) if (x === y) found = true;\n    if (!found) return false;\n  }\n  return true;\n}\n" }),
+      P.fn("Count the work: write `steps(n)` that returns how many times the inner line runs in a loop inside a loop, both going up to `n`. That's why nested loops are O(n²).", "steps", [[[3], 9], [[10], 100]]),
     ],
   };
   window.PRACTICE_HELPERS = P;
