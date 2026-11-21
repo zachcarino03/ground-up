@@ -36,7 +36,15 @@
       return { task, starter: o.starter || "", exports: [name].concat(o.exports || []), tests: [...uses(o),
         ...cases.map(([args, exp]) => ({
           desc: o.descs ? o.descs.shift() : name + "(" + args.map(a => J(a)).join(", ") + ") is " + J(exp),
-          fn: `if (typeof ex.${name} !== "function") return "No ${name} function found"; const r = ${o.async ? "await " : ""}ex.${name}(...${J(args)}); return JSON.stringify(r) === ${J(J(exp))} || "Returned " + JSON.stringify(r);`,
+          fn: `if (typeof ex.${name} !== "function") return "No ${name} function found"; const S = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x); const r = ${o.async ? "await " : ""}ex.${name}(...${J(args)}); return S(r) === S(${J(exp)}) || "Returned " + JSON.stringify(r);`,
+        })),
+        ...(o.checks || [])] };
+    },
+    prints(task, name, cases, o = {}) {
+      return { task, starter: o.starter || "", exports: [name].concat(o.exports || []), tests: [...uses(o),
+        ...cases.map(([args, lines]) => ({
+          desc: name + "(" + args.map(a => J(a)).join(", ") + ") prints " + short(lines),
+          fn: `if (typeof ex.${name} !== "function") return "No ${name} function found"; const n = logs.length; ex.${name}(...${J(args)}); const got = logs.slice(n); return got.join("\\n") === ${J(lines.map(String).join("\n"))} || "It printed: " + (got.join(", ") || "nothing");`,
         })),
         ...(o.checks || [])] };
     },
@@ -50,7 +58,7 @@
         ...(o.checks || [])] };
     },
   };
-  const U = { for: ["for\\s*\\(", "a for loop"], wh: ["while\\s*\\(", "while"], dw: ["do\\s*\\{[\\s\\S]*\\}\\s*while\\s*\\(", "do...while"], brk: ["\\bbreak\\b", "break"], cont: ["\\bcontinue\\b", "continue"], forof: ["for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\b", "for...of"], log: ["console\\.log", "console.log"], tmpl: ["\\$\\{", "a template literal"], sw: ["switch\\s*\\(", "a switch"] };
+  const U = { for: ["for\\s*\\(", "a for loop"], wh: ["while\\s*\\(", "while"], dw: ["do\\s*\\{[\\s\\S]*\\}\\s*while\\s*\\(", "do...while"], brk: ["\\bbreak\\b", "break"], cont: ["\\bcontinue\\b", "continue"], forof: ["for\\s*\\(\\s*(const|let)\\s+\\w+\\s+of\\b", "for...of"], log: ["console\\.log", "console.log"], map: ["\\.map\\(", ".map"], filter: ["\\.filter\\(", ".filter"], tmpl: ["\\$\\{", "a template literal"], sw: ["switch\\s*\\(", "a switch"] };
 
   window.PRACTICE = {
     /* ---------------- The basics ---------------- */
@@ -184,6 +192,72 @@
         checks: [{ desc: "Doesn't use .join", fn: 'return !/\\.join\\(/.test(code) || "Build it with a loop instead of .join";' }] }),
       P.vary("Does `names` have `\"Zach\"` in it? Loop through and print `found` or `not found`. Don't use `.includes`.", "names", [[["Ana", "Zach"], ["found"]], [["Ben"], ["not found"]]], { starter: 'const names = ["Ana", "Zach"];\n',
         checks: [{ desc: "Doesn't use .includes", fn: 'return !/\\.includes\\(/.test(code) || "Loop through it yourself instead of .includes";' }] }),
+    ],
+    /* ---------------- Functions ---------------- */
+    functions: [
+      P.out("Write `function hello()` that prints `Hello!`. Then call it twice.", ["Hello!", "Hello!"], { uses: [["function\\s+hello\\s*\\(", "function hello()"]] }),
+      P.prints("Write `welcome(name)` that prints `Welcome, NAME!`.", "welcome", [[["Ana"], ["Welcome, Ana!"]], [["Zach"], ["Welcome, Zach!"]]]),
+      P.prints("Write `square(n)` that prints `n` times `n`.", "square", [[[4], ["16"]], [[9], ["81"]]]),
+      P.prints("Write `repeat(word, times)` that prints `word` that many times, one per line.", "repeat", [[["hi", 3], ["hi", "hi", "hi"]], [["yo", 1], ["yo"]]]),
+      P.prints("Write `countTo(n)` that prints 1 up to `n`.", "countTo", [[[3], [1, 2, 3]], [[1], [1]]]),
+      P.prints("Write `describe(name, age)` that prints `NAME is AGE`. But if `age` is under 13, print `NAME is a kid` instead.", "describe", [[["Ana", 20], ["Ana is 20"]], [["Bo", 8], ["Bo is a kid"]]]),
+      P.prints("Write `printList(items)` that prints each item in an array with a dash in front, like `- milk`.", "printList", [[[["milk", "eggs"]], ["- milk", "- eggs"]], [[[]], []]]),
+    ],
+    return: [
+      P.fn("Write `triple(n)` that **returns** `n` times 3.", "triple", [[[2], 6], [[-1], -3]]),
+      P.fn("Write `fullName(first, last)` that returns both names with a space between.", "fullName", [[["Ada", "Lovelace"], "Ada Lovelace"], [["Zach", "C"], "Zach C"]]),
+      P.fn("Write `isAdult(age)` that returns `true` if `age` is 18 or more, otherwise `false`.", "isAdult", [[[18], true], [[17], false]]),
+      P.fn("Write `max(a, b)` that returns the bigger number.", "max", [[[3, 9], 9], [[10, 2], 10], [[4, 4], 4]]),
+      P.fn("Write `sumArray(nums)` that returns the total of all numbers in an array.", "sumArray", [[[[1, 2, 3]], 6], [[[]], 0]]),
+      P.fn("Write `toCelsius(f)` that returns `(f - 32) * 5 / 9`.", "toCelsius", [[[212], 100], [[32], 0]]),
+      P.fn("Functions can use other functions. Write `area(w, h)`, then write `totalArea(rooms)`, where `rooms` is an array of `[w, h]` pairs. `totalArea` should use `area` to add them all up.", "totalArea", [[[[[2, 3], [4, 5]]], 26], [[[]], 0]], { exports: ["area"],
+        checks: [{ desc: "area(2, 3) is 6", fn: 'if (typeof ex.area !== "function") return "No area function found"; return ex.area(2, 3) === 6;' }, { desc: "totalArea uses area", fn: 'return (code.match(/\\barea\\s*\\(/g) || []).length >= 2 || "Call area(...) inside totalArea";' }] }),
+    ],
+    grade: [
+      P.fn("Write `sign(n)` that returns `\"positive\"`, `\"negative\"` or `\"zero\"`.", "sign", [[[5], "positive"], [[-2], "negative"], [[0], "zero"]]),
+      P.fn("Write `ticketPrice(age)`: under 12 costs 5, 65 and over costs 6, everyone else 10.", "ticketPrice", [[[8], 5], [[70], 6], [[30], 10]]),
+      P.fn("Write `sizeLabel(cm)`: under 150 returns `\"S\"`, under 175 returns `\"M\"`, otherwise `\"L\"`.", "sizeLabel", [[[140], "S"], [[160], "M"], [[175], "L"]]),
+      P.fn("Write `fizzbuzz(n)` that **returns** `\"Fizz\"`, `\"Buzz\"`, `\"FizzBuzz\"`, or the number itself.", "fizzbuzz", [[[3], "Fizz"], [[10], "Buzz"], [[30], "FizzBuzz"], [[7], 7]]),
+      P.fn("Write `daysIn(month)` for month numbers 1 to 12 (ignore leap years). February has 28; April, June, September and November have 30; the rest have 31. A `switch` works nicely.", "daysIn", [[[2], 28], [[4], 30], [[1], 31], [[11], 30]]),
+      P.fn("Write `canRide(height, withAdult)`. 120 or taller can ride. 100 to 119 can ride only with an adult. Shorter than 100 can't. Return `true` or `false`.", "canRide", [[[130, false], true], [[110, true], true], [[110, false], false], [[90, true], false]]),
+      P.fn("Write `letterFor(score)` that returns A (90+), B (80+), C (70+), D (60+) or F. Return `\"invalid\"` for scores below 0 or above 100.", "letterFor", [[[95], "A"], [[60], "D"], [[59], "F"], [[105], "invalid"], [[-1], "invalid"]]),
+    ],
+    vowels: [
+      P.fn("Write `countChar(str, ch)` that counts how many times `ch` appears in `str`.", "countChar", [[["banana", "a"], 3], [["hello", "z"], 0]]),
+      P.fn("Write `reverseString(str)` with a loop that goes backwards from the last letter. Don't use `.reverse`.", "reverseString", [[["abc"], "cba"], [[""], ""]], { checks: [{ desc: "Doesn't use .reverse", fn: 'return !/\\.reverse\\(/.test(code) || "Use a loop instead of .reverse";' }] }),
+      P.fn("Write `hasDigit(str)` that returns `true` if the string contains any digit. Hint: `\"0123456789\".includes(ch)`.", "hasDigit", [[["abc1"], true], [["abc"], false]]),
+      P.fn("Write `countWords(sentence)` that counts words separated by single spaces. An empty string has 0 words.", "countWords", [[["hi there you"], 3], [["solo"], 1], [[""], 0]]),
+      P.fn("Write `removeVowels(str)` that returns the string without any a, e, i, o or u (upper or lower case).", "removeVowels", [[["Hello World"], "Hll Wrld"], [["AEI"], ""]]),
+      P.fn("Write `isSameBackwards(word)` that returns `true` if the word reads the same backwards. Ignore capital letters.", "isSameBackwards", [[["Level"], true], [["code"], false]]),
+      P.fn("Write `longestWord(words)` that returns the longest word in an array. If there's a tie, return the first one.", "longestWord", [[[["hi", "hello", "hey"]], "hello"], [[["ab", "cd"]], "ab"]]),
+    ],
+    /* ---------------- Working with data ---------------- */
+    objects: [
+      P.out("Print the movie's `title`.", ["Inception"], { starter: 'const movie = { title: "Inception", year: 2010 };\n', uses: [["movie\\.title", "movie.title"]] }),
+      P.out("Change `phone.battery` to 100, then print the whole `phone` object.", ['{"brand":"Pixel","battery":100}'], { starter: 'const phone = { brand: "Pixel", battery: 20 };\n' }),
+      P.out("Add a new key: set `user.email` to `\"kai@mail.com\"`, then print `user.email`.", ["kai@mail.com"], { starter: 'const user = { name: "Kai" };\n' }),
+      P.fn("Write `label(product)` that returns `NAME: $PRICE`, like `Cap: $20`.", "label", [[[{ name: "Cap", price: 20 }], "Cap: $20"], [[{ name: "Hoodie", price: 45 }], "Hoodie: $45"]]),
+      P.fn("Write `isExpensive(product)` that returns `true` if its `price` is over 50.", "isExpensive", [[[{ name: "TV", price: 400 }], true], [[{ name: "Gum", price: 1 }], false]]),
+      P.fn("Write `makeUser(name, age)` that returns an object with `name`, `age`, and `isAdult` (true when `age` is 18 or more).", "makeUser", [[["Ana", 20], { name: "Ana", age: 20, isAdult: true }], [["Bo", 5], { name: "Bo", age: 5, isAdult: false }]]),
+      P.fn("Write `addPoints(player, pts)` that adds `pts` to `player.score` and returns the player.", "addPoints", [[[{ name: "Ana", score: 5 }, 10], { name: "Ana", score: 15 }]]),
+    ],
+    methods: [
+      P.fn("Write `squares(nums)` using `.map` to square every number.", "squares", [[[[1, 2, 3]], [1, 4, 9]]], { uses: [U.map] }),
+      P.fn("Write `shout(words)` using `.map` to make every word uppercase with `.toUpperCase()`.", "shout", [[[["hi", "yo"]], ["HI", "YO"]]], { uses: [U.map] }),
+      P.fn("Write `positives(nums)` using `.filter` to keep only numbers above 0.", "positives", [[[[-1, 2, 0, 5]], [2, 5]]], { uses: [U.filter] }),
+      P.fn("Write `shortWords(words)` using `.filter` to keep words with 3 letters or fewer.", "shortWords", [[[["cat", "horse", "ox"]], ["cat", "ox"]]], { uses: [U.filter] }),
+      P.fn("Write `addTax(prices)` using `.map` to add 10% to each price (`p * 1.1`), rounded with `Math.round`.", "addTax", [[[[10, 20, 5]], [11, 22, 6]]], { uses: [U.map] }),
+      P.fn("Write `evenSquares(nums)`: keep the even numbers with `.filter`, then square them with `.map`.", "evenSquares", [[[[1, 2, 3, 4]], [4, 16]]], { uses: [U.filter, U.map] }),
+      P.fn("Write `initials(names)` that uses `.map` to get the first letter of each name.", "initials", [[[["Ana", "Ben"]], ["A", "B"]]], { uses: [U.map] }),
+    ],
+    realdata: [
+      P.fn("Write `titles(books)` that returns just the titles.", "titles", [[[[{ title: "Dune", pages: 600 }, { title: "Holes", pages: 240 }]], ["Dune", "Holes"]]]),
+      P.fn("Write `longBooks(books)` that returns the books with more than 300 pages.", "longBooks", [[[[{ title: "Dune", pages: 600 }, { title: "Holes", pages: 240 }]], [{ title: "Dune", pages: 600 }]]]),
+      P.fn("Write `totalPages(books)` that adds up all the pages. A loop is fine.", "totalPages", [[[[{ title: "Dune", pages: 600 }, { title: "Holes", pages: 240 }]], 840], [[[]], 0]]),
+      P.fn("Write `inStockNames(items)` that returns the names of items where `inStock` is true.", "inStockNames", [[[[{ name: "cap", inStock: true }, { name: "hat", inStock: false }, { name: "tee", inStock: true }]], ["cap", "tee"]]]),
+      P.fn("Write `findUser(users, id)` that returns the user with that `id`, or `null` if there isn't one.", "findUser", [[[[{ id: 1, name: "Ana" }, { id: 2, name: "Ben" }], 2], { id: 2, name: "Ben" }], [[[{ id: 1, name: "Ana" }], 9], null]]),
+      P.fn("Write `cheapestName(products)` that returns the name of the cheapest product.", "cheapestName", [[[[{ name: "a", price: 9 }, { name: "b", price: 3 }, { name: "c", price: 5 }]], "b"]]),
+      P.fn("Write `countIn(products, category)` that counts how many products are in that category.", "countIn", [[[[{ name: "a", category: "snacks" }, { name: "b", category: "drinks" }, { name: "c", category: "snacks" }], "snacks"], 2], [[[{ name: "a", category: "snacks" }], "toys"], 0]]),
     ],
   };
   window.PRACTICE_HELPERS = P;
