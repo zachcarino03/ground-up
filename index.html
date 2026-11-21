@@ -146,6 +146,56 @@ table.sql th, table.sql td { border: 1px solid rgba(255,255,255,.14); padding: 4
 table.sql th { color: var(--code-dim); font-weight: 500; }
 .example .out table.sql { color: var(--code-fg); }
 .remove-lesson { margin-top: 6px; padding-left: 0; }
+/* Homework coach */
+.hw-nav { margin-bottom: 16px; display: flex; flex-direction: column; gap: 2px; }
+.hw-new { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.hw-new b { display: block; font-size: 14px; color: var(--accent); }
+.hw-new small { display: block; font-size: 12px; color: var(--muted); }
+.hw-new:hover, .hw-new.active { border-color: var(--accent); }
+.hw-icon { width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 16px; }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; border: 2px dashed var(--line); border-radius: 14px; padding: 36px 16px; background: var(--surface); cursor: pointer; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop b { font-family: var(--font-display); font-size: 18px; }
+.drop span { color: var(--muted); font-size: 14px; }
+.drop.has { padding: 16px; }
+.thumbs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.thumb { position: relative; }
+.thumb img { width: 140px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.thumb .btn { position: absolute; top: 6px; right: 6px; padding: 2px 7px; }
+.hw-form { display: grid; gap: 6px; }
+.hw-form label { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+.hw-form label small { font-weight: 400; }
+.hw-form select, .hw-form textarea, textarea.paste { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+textarea.paste { font-family: var(--font-mono); font-size: 13.5px; width: 100%; resize: vertical; }
+details.assignment { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+details.assignment summary { cursor: pointer; font-weight: 600; }
+details.assignment .prose { margin-top: 10px; font-size: 15px; }
+.chip.static { cursor: default; }
+.chip.static:hover { border-color: var(--line); color: inherit; }
+.hw-how { font-size: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.hw-how code { font-size: .88em; background: var(--surface); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+.hw-progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hw-progress .meter-bar { width: 160px; display: block; }
+.hw-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hw-step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.hw-step.locked { opacity: .55; padding-block: 12px; }
+.hw-step.done { border-color: var(--ok); }
+.hw-step-head { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.hw-step-head b { font-family: var(--font-display); }
+.hw-step-head .dot { width: 24px; height: 24px; font-size: 12px; font-family: var(--font-mono); }
+.hw-step.done .hw-step-head .dot { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.hw-step-head .tag { margin-left: auto; font-size: 11px; font-family: var(--font-mono); color: var(--muted); }
+.hw-step .goal { margin: 0; font-size: 16px; font-weight: 500; }
+.hw-step .why, .hw-step .try, .hw-step .hint, .hw-step .hw-code, .hw-step .check { font-size: 15px; }
+.hw-step .why > span, .hw-step .try > span, .hw-step .hint > span, .hw-step .hw-code > span, .hw-step .check > span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.hw-step p { margin: 0 0 6px; }
+.hw-step code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+.hw-step pre.cb code { background: none; border: 0; padding: 0; }
+.hw-step .try { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+.hw-step .hint { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+.hw-fb { align-items: flex-start; }
+.hw-fb .prose { font-size: 14.5px; margin-top: 6px; }
+.hw-fb .prose p { margin: 0 0 4px; }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: -10px; }
 .step { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 6px; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
 .step .dot { width: 20px; height: 20px; font-size: 11px; font-family: var(--font-mono); }
@@ -1433,7 +1483,7 @@ function makeLocalSample() {
         method: "POST",
         signal: opts.signal,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages, effort: opts.effort || "low" }),
+        body: JSON.stringify({ messages, effort: opts.effort || "low", images: opts.photos || undefined }),
       });
     } catch (e) { throw { code: "network", message: "Couldn't reach the local server. Is it still running?" }; }
     if (!res.ok) {
@@ -1514,7 +1564,8 @@ function renderHeader() {
 
 function renderMap() {
   const map = $("#map");
-  let html = "";
+  let html = '<div class="hw-nav"><button class="hw-new' + (state.current === "homework" ? " active" : "") + '" data-go-hw="homework"><span class="hw-icon" aria-hidden="true">✎</span><span><b>Homework coach</b><small>Upload a school activity</small></span></button>' +
+    (state.homework || []).slice().reverse().map(h => '<button class="lesson-link' + (state.current === h.id ? " active" : "") + (hwDone(h) ? " done" : "") + '" data-go-hw="' + h.id + '"><span class="dot">' + (hwDone(h) ? "✓" : "") + "</span><span>" + esc(h.title) + '</span><span class="tag">' + esc((h.language || "").toLowerCase()) + "</span></button>").join("") + "</div>";
   let n = 0;
   for (const u of UNITS) {
     const ls = LESSONS.filter(l => l.unit === u.id);
@@ -1576,6 +1627,8 @@ function consoleHTML(run) {
 }
 
 function renderLesson() {
+  if (state.current === "homework") return renderHomeworkNew();
+  if (findHomework(state.current)) return renderHomework(findHomework(state.current));
   const l = findLesson(state.current) || LESSONS[0];
   state.current = l.id;
   const root = $("#lesson");
@@ -1739,9 +1792,13 @@ function setupEditor() {
   };
   sync();
   ta.addEventListener("scroll", () => { gutter.scrollTop = ta.scrollTop; });
-  ta.addEventListener("input", () => { state.code[currentEx(findLesson(state.current)).key] = ta.value; sync(); scheduleSave(); });
+  ta.addEventListener("input", () => {
+    const hw = findHomework(state.current);
+    if (hw) hw.code = ta.value; else state.code[currentEx(findLesson(state.current)).key] = ta.value;
+    sync(); scheduleSave();
+  });
   ta.addEventListener("keydown", e => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); doRun(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); if (findHomework(state.current)) homeworkAction("hw-run", e.target); else doRun(); return; }
     if (e.key === "Tab" && !e.shiftKey) {
       e.preventDefault();
       insertText(ta, "  ");
@@ -1768,13 +1825,14 @@ function renderAll() { cleanupCustom(); renderHeader(); renderMap(); renderLesso
    Actions
 ---------------------------------------------------------------- */
 function go(id) {
-  if (!findLesson(id)) return;
+  const hw = findHomework(id);
+  if (!findLesson(id) && id !== "homework" && !hw) return;
   state.current = id;
   scheduleSave();
   closeDrawers();
   renderMap();
   renderLesson();
-  pushNote("Now on: " + findLesson(id).title);
+  pushNote("Now on: " + (id === "homework" ? "Homework coach" : hw ? "Homework: " + hw.title : findLesson(id).title));
 }
 
 function complete(l) {
@@ -2149,7 +2207,9 @@ function pushNote(text) {
 
 function renderQuick() {
   const l = findLesson(state.current);
-  const items = l && l.type === "quiz"
+  const items = findHomework(state.current) || state.current === "homework"
+    ? [["I'm stuck on this step", "hwstuck"], ["Explain this step simpler", "hwsimpler"], ["What's wrong with my code?", "wrong"]]
+    : l && l.type === "quiz"
     ? [["Quiz me on this", "quizme"], ["Explain it simpler", "simpler"], ["Real example", "real"]]
     : l && l.type === "terminal"
     ? [["I got an error", "termerr"], ["Explain these commands", "cmds"], ["Hint", "hint"]]
@@ -2164,6 +2224,8 @@ const PRESETS = {
   real: () => "Show me where this shows up in a real app, with a tiny example.",
   wrong: () => "What's wrong with my code? Don't just fix it, point me at it.",
   mycode: () => "Walk me through what my code does, line by line, briefly.",
+  hwstuck: () => "I'm stuck on the step I'm on. Give me a small nudge, not the answer.",
+  hwsimpler: () => "Explain the step I'm on way simpler, like I'm totally new, with a tiny example that isn't my homework.",
   termerr: () => "I ran one of the commands and got an error or something unexpected. Ask me to paste what the terminal said, and help me fix it.",
   cmds: () => "Explain what each command in these steps does, in plain words, one line each.",
   quizme: () => "Quiz me with one quick question on this, then wait for my answer.",
@@ -2179,6 +2241,17 @@ const PRESETS = {
 };
 
 function buildContext() {
+  const hw = findHomework(state.current);
+  if (hw) {
+    const cur = hw.focus !== undefined ? hw.focus : Math.min(hw.unlocked - 1, hw.steps.length - 1);
+    const st = hw.steps[cur];
+    const code = $("#code") ? $("#code").value : $("#hwCode") ? $("#hwCode").value : hw.code;
+    return "## Homework coach\nThe learner is working on a school coding activity in " + hw.language + ". Help them understand and build it themselves. Don't write the whole solution for them.\n\nThe activity:\n" + hw.assignment +
+      "\n\nSteps in the guide: " + hw.steps.map((x, i) => (i + 1) + ". " + x.title + (hw.done[i] ? " (done)" : "")).join("; ") +
+      "\n\nThey're on step " + (cur + 1) + ": " + st.title + "\nGoal: " + st.goal + "\nWhy: " + st.why + "\nTheir task: " + st.try + "\nCheck: " + st.check +
+      (code && code.trim() ? "\n\nTheir code so far:\n```\n" + code + "\n```" : "");
+  }
+  if (state.current === "homework") return "## Homework coach\nThe learner is about to upload a photo of a school coding activity to get a step-by-step guide.";
   const l = findLesson(state.current);
   if (!l) return "";
   let c = "## Current lesson: " + l.title + "\n" + l.explain + "\n";
@@ -2223,8 +2296,10 @@ async function ask(text) {
   const prompt =
     "You are the tutor inside \"Ground Up\", a self-paced course teaching software engineering fundamentals using JavaScript. The learner wants to actually understand code instead of vibecoding.\n" +
     profileLine() + "\n\nHow to talk:\n- Casual and warm, like a smart friend. No corporate tone.\n- Short. Usually 2-5 sentences, under ~120 words unless they ask for more.\n- Plain words. If you use a technical term, define it in a few words.\n- Tiny ```js snippets only when they help.\n- Don't hand over full solutions. Nudge, ask a guiding question, point at the specific line in their code. Only give a near-full answer when they say they're really stuck.\n- If their code passes, hype them briefly and maybe add one insight.\n- Use markdown sparingly: `code`, **bold**, short bullet lists.\n\n" +
-    buildContext() + "\n\n## What they know\n" + scopeLine(findLesson(state.current)) +
-    "\nKeep your explanations and code snippets inside what they've learned. If they ask about something they haven't learned yet, give a short, simple answer and say which lesson covers it." +
+    buildContext() + "\n\n## What they know\n" + (findHomework(state.current) || state.current === "homework"
+      ? "From the course they've learned: " + learnedSummary() + ". School activities may need things they haven't learned yet: explain anything new simply, with a tiny example."
+      : scopeLine(findLesson(state.current)) +
+    "\nKeep your explanations and code snippets inside what they've learned. If they ask about something they haven't learned yet, give a short, simple answer and say which lesson covers it.") +
     "\n\n## Chat so far\n" + (history.map(m => (m.role === "user" ? "Learner: " : "Tutor: ") + m.text).join("\n") || "(start)") +
     "\n\nLearner: " + text + "\nTutor:";
   abortCtl = new AbortController();
@@ -2249,6 +2324,207 @@ function setBusy(b) {
 
 function openTutor() { if (window.matchMedia("(max-width: 1180px)").matches) { $("#tutor").classList.add("open"); $("#drawerScrim").classList.add("show"); } }
 function closeDrawers() { $("#tutor").classList.remove("open"); $("#map").classList.remove("open"); $("#drawerScrim").classList.remove("show"); }
+
+/* ---------------------------------------------------------------
+   Homework coach: photo of a school activity -> step-by-step guide
+---------------------------------------------------------------- */
+const RUN_HOW = {
+  javascript: "Make a file like `activity.js` in VS Code, then run `node activity.js` in the terminal. Or build it in the editor at the bottom of this page.",
+  python: "Make a file like `activity.py` in VS Code, then run `python3 activity.py` in the terminal.",
+  java: "Make a file called `Main.java` in VS Code, then run `javac Main.java` and `java Main` in the terminal.",
+  "c++": "Make a file like `main.cpp` in VS Code, then run `g++ main.cpp -o main` and `./main` in the terminal.",
+  c: "Make a file like `main.c` in VS Code, then run `gcc main.c -o main` and `./main` in the terminal.",
+  "c#": "Make a console project with `dotnet new console`, put your code in `Program.cs`, then run `dotnet run`.",
+};
+const hwState = { photos: [], note: "", language: "auto", busy: false, error: "" };
+function findHomework(id) { return (state.homework || []).find(h => h.id === id); }
+function hwDone(h) { return !!h && h.steps.length > 0 && h.steps.every((_, i) => h.done && h.done[i]); }
+function hwLang(h) { return String(h.language || "").toLowerCase(); }
+
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      resolve({ media_type: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't open " + (file.name || "that photo") + ". Try a JPG or PNG, or take a screenshot of it.")); };
+    img.src = url;
+  });
+}
+async function addPhotos(files) {
+  hwState.error = "";
+  for (const f of [...files].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name))) {
+    if (hwState.photos.length >= 4) { hwState.error = "Up to 4 photos per activity."; break; }
+    try { hwState.photos.push(await readPhoto(f)); } catch (e) { hwState.error = e.message; }
+  }
+  renderHomeworkNew();
+}
+
+function renderHomeworkNew() {
+  const root = $("#lesson");
+  let h = '<div><div class="eyebrow"><span>Homework coach</span></div><h1 class="title">Turn your activity into steps</h1></div>' +
+    '<div class="prose"><p>Snap a photo of your coding activity or exercise. Claude reads it and breaks it into small steps you build yourself, with the <em>why</em> behind each one. Code stays hidden unless you ask for it.</p></div>';
+  h += '<label class="drop' + (hwState.photos.length ? " has" : "") + '" id="drop" for="hwFile"><input type="file" id="hwFile" accept="image/*" multiple hidden>' +
+    (hwState.photos.length
+      ? '<div class="thumbs">' + hwState.photos.map((p, i) => '<div class="thumb"><img src="' + p.preview + '" alt="Photo ' + (i + 1) + '"><button class="btn small" data-act="hw-remove-photo" data-i="' + i + '" aria-label="Remove photo ' + (i + 1) + '">✕</button></div>').join("") + "</div><span>Add another page</span>"
+      : '<b>Add a photo of the paper</b><span>Click to choose, drag it here, or paste it. Up to 4 pages.</span>') + "</label>";
+  if (hwState.error) h += '<div class="banner warn"><p>' + esc(hwState.error) + "</p></div>";
+  h += '<div class="hw-form"><label for="hwLang">Language</label><select id="hwLang">' +
+    [["auto", "Whatever the paper says"], ["JavaScript", "JavaScript"], ["Python", "Python"], ["Java", "Java"], ["C++", "C++"], ["C", "C"], ["C#", "C#"]].map(([v, t]) => '<option value="' + v + '"' + (hwState.language === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select>" +
+    '<label for="hwNote">Anything else? <small>(optional)</small></label><textarea id="hwNote" rows="2" placeholder="e.g. we haven\'t learned functions yet, or: I only need help with part B">' + esc(hwState.note) + "</textarea></div>";
+  h += '<div class="actions-row"><button class="btn primary" data-act="hw-make"' + (!hwState.photos.length || hwState.busy ? " disabled" : "") + ">" + (hwState.busy ? '<span class="loading-dots">Reading your paper</span>' : "Make my step-by-step guide") + "</button></div>";
+  if ((state.homework || []).length) h += '<p class="term-note">Your earlier activities are in the left list, under Homework coach.</p>';
+  root.innerHTML = h;
+  $("#main").scrollTop = 0;
+  $("#hwFile").addEventListener("change", e => addPhotos(e.target.files));
+  $("#hwLang").addEventListener("change", e => { hwState.language = e.target.value; });
+  $("#hwNote").addEventListener("input", e => { hwState.note = e.target.value; });
+  const drop = $("#drop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); addPhotos(e.dataTransfer.files); });
+  renderQuick();
+}
+document.addEventListener("paste", e => {
+  if (state.current !== "homework") return;
+  const files = [...(e.clipboardData && e.clipboardData.files || [])];
+  if (files.length) { e.preventDefault(); addPhotos(files); }
+});
+
+function learnedSummary() {
+  const done = LESSONS.filter(l => state.done[l.id] && LEARNS[l.id]).map(l => LEARNS[l.id]);
+  return done.length ? done.join("; ") : "almost nothing yet (they're a beginner)";
+}
+
+async function makeHomework() {
+  const s = await getSample();
+  if (!s) { hwState.error = "The homework coach needs Claude. Start the course with npm start, with Claude Code installed and logged in."; renderHomeworkNew(); return; }
+  hwState.busy = true; hwState.error = ""; renderHomeworkNew();
+  const prompt = "You're a patient coding teacher. A student attached photos of a school coding activity. Help them UNDERSTAND and BUILD it themselves, step by step. Don't just hand over a solution.\n" +
+    profileLine() + "\nIn the Ground Up course they've learned: " + learnedSummary() + ".\n" +
+    "Language: " + (hwState.language === "auto" ? "use the language the paper asks for. If it doesn't say, use JavaScript." : hwState.language + ".") + "\n" +
+    (hwState.note.trim() ? "The student says: " + hwState.note.trim() + "\n" : "") +
+    "\nDo this:\n1. Transcribe the activity exactly as written.\n2. Break building the solution into 3-8 small steps, in the order they'd actually write the code. Each step adds one idea and ends with something they can run and check. If the activity uses something they haven't learned, add a step that teaches it simply.\n" +
+    "\nFor each step:\n- title: 3-6 words\n- goal: one sentence, what to build in this step\n- why: 1-3 short sentences on the idea behind it, in plain casual words. Define any term.\n- try: what they should type or try themselves, described in words, no code\n- hint: a nudge (which keyword or function to use), no full code\n- code: the whole program so far, in a markdown code block, with the new lines marked with a short comment like `# new` or `// new`\n- check: how to know it works: what to run and the exact output to expect\n" +
+    "\nIf the photos aren't readable or aren't a coding activity, return {\"error\": \"short friendly reason\"}.\nOtherwise return ONLY JSON: {\"title\": \"2-5 words\", \"language\": \"e.g. Python\", \"assignment\": \"the transcription\", \"concepts\": [\"2-6 short concept names\"], \"steps\": [{\"title\", \"goal\", \"why\", \"try\", \"hint\", \"code\", \"check\"}]}";
+  try {
+    const r = await s.json(prompt, { cache: false, effort: "medium", photos: hwState.photos.map(p => ({ media_type: p.media_type, data: p.data })) });
+    if (r.error || !Array.isArray(r.steps) || !r.steps.length) throw new Error(r.error || "Couldn't turn that into steps. Try a clearer photo.");
+    const hw = {
+      id: "hw-" + Date.now(), created: Date.now(), title: String(r.title || "School activity"), language: String(r.language || "JavaScript"),
+      assignment: String(r.assignment || ""), concepts: (r.concepts || []).map(String).slice(0, 6),
+      steps: r.steps.slice(0, 8).map(st => ({ title: String(st.title || "Step"), goal: String(st.goal || ""), why: String(st.why || ""), try: String(st.try || ""), hint: String(st.hint || ""), code: String(st.code || ""), check: String(st.check || "") })),
+      unlocked: 1, done: {}, shown: {}, code: "", feedback: null,
+    };
+    state.homework = (state.homework || []).concat(hw).slice(-15);
+    hwState.photos = []; hwState.note = ""; hwState.busy = false;
+    scheduleSave();
+    go(hw.id);
+  } catch (e) {
+    hwState.busy = false;
+    hwState.error = e && e.code === "rate_limited" ? "Claude is busy. Try again in a minute." : (e && e.message) || "Something went wrong. Try again.";
+    renderHomeworkNew();
+  }
+}
+
+function renderHomework(hw) {
+  const root = $("#lesson");
+  const lang = hwLang(hw);
+  const doneCount = hw.steps.filter((_, i) => hw.done[i]).length;
+  let h = '<div><div class="eyebrow"><span>Homework coach</span><span>·</span><span>' + esc(hw.language) + "</span>" + (hwDone(hw) ? '<span class="pill" style="background:var(--ok-soft);color:var(--ok)">done</span>' : "") + "</div>" +
+    '<h1 class="title">' + esc(hw.title) + '</h1><button class="btn ghost small remove-lesson" data-act="hw-delete">Delete this activity</button></div>';
+  h += '<details class="assignment"' + (doneCount === 0 ? " open" : "") + "><summary>The activity</summary><div class=\"prose\">" + md(hw.assignment) + "</div></details>";
+  if (hw.concepts.length) h += '<div class="helpers"><span class="label">You\'ll practice:</span>' + hw.concepts.map(c => '<span class="chip static">' + esc(c) + "</span>").join("") + "</div>";
+  h += '<div class="hw-how"><b>Where to build it:</b> ' + inline(esc(RUN_HOW[lang] || "Build it in the editor your class uses, and run it after each step.")) + "</div>";
+  h += '<div class="hw-progress"><div class="meter-bar"><div class="meter-fill" style="width:' + (doneCount / hw.steps.length * 100) + '%"></div></div><span>' + doneCount + " of " + hw.steps.length + " steps</span></div>";
+  h += '<ol class="hw-steps">' + hw.steps.map((st, i) => {
+    const locked = i >= hw.unlocked;
+    const sh = hw.shown[i] || {};
+    if (locked) return '<li class="hw-step locked"><div class="hw-step-head"><span class="dot">' + (i + 1) + "</span><b>" + esc(st.title) + "</b><span class=\"tag\">locked</span></div></li>";
+    return '<li class="hw-step' + (hw.done[i] ? " done" : "") + '"><div class="hw-step-head"><span class="dot">' + (hw.done[i] ? "✓" : i + 1) + "</span><b>" + esc(st.title) + "</b></div>" +
+      '<p class="goal">' + inline(esc(st.goal)) + "</p>" +
+      '<div class="why"><span>Why</span>' + md(st.why) + "</div>" +
+      '<div class="try"><span>Your turn</span>' + md(st.try) + "</div>" +
+      (sh.hint ? '<div class="hint"><span>Hint</span>' + md(st.hint) + "</div>" : "") +
+      (sh.code ? '<div class="hw-code"><span>Code so far</span>' + md(st.code) + "</div>" : "") +
+      (st.check ? '<div class="check"><span>How to know it works</span>' + md(st.check) + "</div>" : "") +
+      '<div class="actions-row">' +
+        (!sh.hint ? '<button class="btn small" data-act="hw-hint" data-i="' + i + '">Hint</button>' : "") +
+        (!sh.code ? '<button class="btn small" data-act="hw-code" data-i="' + i + '">Show the code</button>' : "") +
+        '<button class="btn small" data-act="hw-ask" data-i="' + i + '">Ask the tutor</button>' +
+        (!hw.done[i] ? '<button class="btn small primary" data-act="hw-next" data-i="' + i + '">' + (i < hw.steps.length - 1 ? "Got it, next step" : "Got it, I'm done") + "</button>" : "") +
+      "</div></li>";
+  }).join("") + "</ol>";
+  h += '<section class="task hw-check"><div class="task-label">Check my answer</div><p class="term-note">Paste your finished code (or what you have so far). The tutor tells you what works and what to fix, without rewriting it for you.</p>';
+  if (lang === "javascript") {
+    h += '<div class="workbench"><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true">1</pre><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code" placeholder="// your code here">' + esc(hw.code || "") + '</textarea></div>' +
+      '<div class="bar"><button class="btn primary" data-act="hw-run">Run</button><button class="btn" data-act="hw-check">Check my answer</button><span class="kbd">Ctrl/⌘ + Enter</span></div><div class="console" id="console">' + consoleHTML(hw.lastRun || null) + "</div></div>";
+  } else {
+    h += '<textarea class="paste" id="hwCode" rows="10" spellcheck="false" placeholder="Paste your ' + esc(hw.language) + ' code here">' + esc(hw.code || "") + '</textarea><div class="actions-row"><button class="btn primary" data-act="hw-check">Check my answer</button></div>';
+  }
+  h += '<div id="hwFeedback">' + hwFeedbackHTML(hw) + "</div></section>";
+  root.innerHTML = h;
+  $("#main").scrollTop = 0;
+  if (lang === "javascript") {
+    setupEditor();
+  } else {
+    $("#hwCode").addEventListener("input", e => { hw.code = e.target.value; scheduleSave(); });
+  }
+  renderQuick();
+}
+function hwFeedbackHTML(hw) {
+  const f = hw.feedback;
+  if (!f) return "";
+  if (f === "loading") return '<div class="banner warn"><p class="loading-dots">The tutor is reading your code</p></div>';
+  const cls = f.verdict === "works" ? "ok" : "warn";
+  const list = (title, items) => items && items.length ? "<p><b>" + title + "</b></p><ul>" + items.map(x => "<li>" + inline(esc(x)) + "</li>").join("") + "</ul>" : "";
+  return '<div class="banner ' + cls + ' hw-fb"><div><strong>' + (f.verdict === "works" ? "This works." : f.verdict === "almost" ? "Almost there." : "Not yet, but you're on it.") + "</strong>" +
+    '<div class="prose">' + list("What's good", f.good) + list("What to fix", f.fix) + (f.next ? "<p>" + inline(esc(f.next)) + "</p>" : "") + "</div></div></div>";
+}
+async function hwCheck(hw) {
+  const code = (hwLang(hw) === "javascript" ? $("#code") : $("#hwCode")).value;
+  hw.code = code;
+  if (!code.trim()) { hw.feedback = { verdict: "not yet", good: [], fix: ["Paste or write your code first."], next: "" }; $("#hwFeedback").innerHTML = hwFeedbackHTML(hw); return; }
+  const s = await getSample();
+  if (!s) { aiAvailable = false; renderMsgs(); return; }
+  let output = "";
+  if (hwLang(hw) === "javascript") {
+    const r = await runCode(code, { tests: [] });
+    hw.lastRun = r; $("#console").innerHTML = consoleHTML(r);
+    output = "\nOutput when run:\n" + ((r.logs || []).join("\n") || "(nothing)") + (r.error ? "\nError: " + r.error.name + ": " + r.error.message : "");
+  }
+  hw.feedback = "loading"; $("#hwFeedback").innerHTML = hwFeedbackHTML(hw);
+  const prompt = "You're a kind coding teacher checking a student's work on a school activity. Don't rewrite their code or hand over the answer. Point at specific lines.\n" + profileLine() +
+    "\n\nThe activity (" + hw.language + "):\n" + hw.assignment + "\n\nTheir code:\n```\n" + code + "\n```" + output +
+    "\n\nReturn ONLY JSON: {\"verdict\": \"works\" | \"almost\" | \"not yet\", \"good\": [1-3 short things they did well], \"fix\": [0-3 short, specific things to fix, as nudges, not code], \"next\": \"one short sentence on what to do next\"}";
+  try { hw.feedback = await s.json(prompt, { cache: false, effort: "medium" }); }
+  catch (e) { hw.feedback = { verdict: "not yet", good: [], fix: ["Couldn't reach the tutor. Try again."], next: "" }; }
+  scheduleSave();
+  $("#hwFeedback").innerHTML = hwFeedbackHTML(hw);
+}
+function homeworkAction(act, t) {
+  if (act === "hw-make") return makeHomework();
+  if (act === "hw-remove-photo") { hwState.photos.splice(Number(t.dataset.i), 1); return renderHomeworkNew(); }
+  const hw = findHomework(state.current);
+  if (!hw) return;
+  const i = Number(t.dataset.i);
+  const y = $("#main").scrollTop;
+  const again = () => { scheduleSave(); renderMap(); renderHomework(hw); $("#main").scrollTop = y; };
+  if (act === "hw-hint") { hw.shown[i] = Object.assign({}, hw.shown[i], { hint: true }); again(); }
+  else if (act === "hw-code") { hw.shown[i] = Object.assign({}, hw.shown[i], { code: true }); again(); }
+  else if (act === "hw-next") { hw.done[i] = true; hw.unlocked = Math.max(hw.unlocked, i + 2); again(); }
+  else if (act === "hw-ask") { hw.focus = i; ask("I'm on step " + (i + 1) + " (\"" + hw.steps[i].title + "\"). Can you explain it a different way, and help me figure out what to type?"); }
+  else if (act === "hw-run") { (async () => { const r = await runCode($("#code").value, { tests: [] }); hw.lastRun = r; $("#console").innerHTML = consoleHTML(r); })(); }
+  else if (act === "hw-check") hwCheck(hw);
+  else if (act === "hw-delete") { state.homework = state.homework.filter(x => x.id !== hw.id); scheduleSave(); go("homework"); }
+}
 
 /* ---------------------------------------------------------------
    Onboarding / pace modal
@@ -2278,8 +2554,9 @@ function showProfile() {
    Events
 ---------------------------------------------------------------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-act],[data-ask],[data-q],[data-topic]");
+  const t = e.target.closest("[data-go],[data-go-hw],[data-act],[data-ask],[data-q],[data-topic]");
   if (!t) return;
+  if (t.dataset.goHw) return go(t.dataset.goHw);
   if (t.dataset.go) return go(t.dataset.go);
   if (t.dataset.topic) return generateLesson("topic", { topic: t.dataset.topic });
   if (t.dataset.q !== undefined) return answerQuiz(Number(t.dataset.q), Number(t.dataset.o));
@@ -2288,6 +2565,7 @@ document.addEventListener("click", e => {
     return ask(PRESETS[k] ? PRESETS[k]() : k);
   }
   const act = t.dataset.act;
+  if (act && act.startsWith("hw-")) return homeworkAction(act, t);
   const l = findLesson(state.current);
   if (act === "run") doRun();
   else if (act === "run-example") runExample();

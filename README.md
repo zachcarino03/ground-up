@@ -34,6 +34,7 @@ Then open http://localhost:3000.
 - **Instant checks**: code runs in the browser and gets tested on the spot.
 - **Hands-on Git**: command line, Git and GitHub lessons happen in `~/ground-up-practice`; the server checks your work with read-only commands.
 - **AI tutor**: knows your lesson, your code and what you've learned so far. Gives hints, not answers.
+- **Homework coach**: upload a photo of a school coding activity (any language) and get a step-by-step guide, with hints, hidden code, and feedback on your answer.
 - **Progress** saves to `progress.json` on your computer, shared by every browser.
 
 ## Files

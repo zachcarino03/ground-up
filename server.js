@@ -131,7 +131,8 @@ function toPrompt(messages) {
   return messages.map(m => (m.role === "assistant" ? "Assistant: " : "User: ") + m.content).join("\n\n");
 }
 
-function askClaude(req, res, { messages, effort }) {
+function askClaude(req, res, { messages, effort, images }) {
+  images = Array.isArray(images) ? images.filter(i => i && /^image\/(jpeg|png|gif|webp)$/.test(i.media_type) && typeof i.data === "string").slice(0, 4) : [];
   const args = [
     "-p",
     "--output-format", "stream-json",
@@ -146,12 +147,18 @@ function askClaude(req, res, { messages, effort }) {
     "--system-prompt", "You are the AI tutor and lesson writer inside Ground Up, a coding course. Follow the instructions in each message exactly, including any required output format.",
   ];
   if (["low", "medium", "high"].includes(effort)) args.push("--effort", effort);
+  // Photos (homework coach) go in as image blocks through stream-json input.
+  if (images.length) args.push("--input-format", "stream-json");
   // Pick the tutor's model with TUTOR_MODEL (e.g. "sonnet" uses about half the usage of Opus).
   if (process.env.TUTOR_MODEL) args.push("--model", process.env.TUTOR_MODEL);
 
   // Run from a temp folder so Claude Code doesn't pick up project files.
   const child = spawn(CLAUDE, args, { cwd: os.tmpdir(), shell: process.platform === "win32" });
-  child.stdin.end(toPrompt(messages));
+  if (images.length) {
+    const content = images.map(i => ({ type: "image", source: { type: "base64", media_type: i.media_type, data: i.data } }));
+    content.push({ type: "text", text: toPrompt(messages) });
+    child.stdin.end(JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n");
+  } else child.stdin.end(toPrompt(messages));
 
   let started = false, streamed = false, buf = "", stderr = "";
   const start = () => {
@@ -229,7 +236,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && url.pathname === "/api/claude") {
       if (!claudeFound) return sendJSON(res, 503, { code: "no_claude", message: "Claude Code isn't installed. Install it, log in, then restart the server." });
       let body;
-      try { body = JSON.parse(await readBody(req)); } catch { return sendJSON(res, 400, { code: "bad_request", message: "Bad request." }); }
+      try { body = JSON.parse(await readBody(req, 25 * 1024 * 1024)); } catch { return sendJSON(res, 400, { code: "bad_request", message: "Bad request, or the photos are too big." }); }
       if (!Array.isArray(body.messages) || !body.messages.length) return sendJSON(res, 400, { code: "bad_request", message: "No messages." });
       return askClaude(req, res, body);
     }
