@@ -357,6 +357,96 @@
         { exports: ["includesAll"], starter: "function includesAll(big, small) {\n  for (const x of small) {\n    let found = false;\n    for (const y of big) if (x === y) found = true;\n    if (!found) return false;\n  }\n  return true;\n}\n" }),
       P.fn("Count the work: write `steps(n)` that returns how many times the inner line runs in a loop inside a loop, both going up to `n`. That's why nested loops are O(n²).", "steps", [[[3], 9], [[10], 100]]),
     ],
+    /* ---------------- Data structures & algorithms ---------------- */
+    "dsa-stack": [
+      P.fn("Write `reverseWithStack(str)`: push every letter onto a stack, then pop them all off into a new string.", "reverseWithStack", [[["abc"], "cba"], [[""], ""]], { uses: [["\\.pop\\(", ".pop"]] }),
+      P.raw("Make a class `Stack` with `push(x)`, `pop()`, `peek()` (look at the top without removing it), and `size()`.", [
+        { desc: "push 1, 2 then peek is 2", fn: has("Stack", "class") + "const s = new ex.Stack(); s.push(1); s.push(2); return s.peek() === 2;" },
+        { desc: "pop returns the top and shrinks it", fn: "const s = new ex.Stack(); s.push(1); s.push(2); const t = s.pop(); return (t === 2 && s.size() === 1) || \"pop gave \" + t + \", size \" + s.size();" }], { exports: ["Stack"] }),
+      P.raw("Make a class `Queue` with `enqueue(x)` (join the back), `dequeue()` (leave from the front), and `size()`.", [
+        { desc: "First in, first out", fn: has("Queue", "class") + 'const q = new ex.Queue(); q.enqueue("a"); q.enqueue("b"); return q.dequeue() === "a" && q.size() === 1;' }], { exports: ["Queue"] }),
+      P.fn("Write `undo(actions)`. `\"type X\"` types the letter X and `\"undo\"` removes the last one. Return the letters left, as an array.", "undo", [[[["type a", "type b", "undo", "type c"]], ["a", "c"]], [[["undo"]], []]]),
+      P.fn("Write `backspace(str)` where `#` deletes the character before it: `\"ab#c\"` becomes `\"ac\"`.", "backspace", [[["ab#c"], "ac"], [["a##b"], "b"], [["abc"], "abc"]]),
+      P.fn("Hot potato with a queue: each round, move the front person to the back `passes` times, then remove whoever's at the front. Return the last person left.", "hotPotato", [[[["A", "B", "C", "D"], 1], "A"], [[["A", "B"], 0], "B"]]),
+      P.fn("Write `calc(tokens)` for postfix math using a stack: numbers get pushed; an operator (`+ - * /`) pops two numbers and pushes the answer. `[\"2\", \"3\", \"+\", \"4\", \"*\"]` means (2 + 3) * 4.", "calc", [[[["2", "3", "+", "4", "*"]], 20], [[["5", "1", "2", "+", "4", "*", "+", "3", "-"]], 14]]),
+    ],
+    "dsa-hashmap": [
+      P.fn("Write `groupByLength(words)` that returns an object where each key is a length and each value is the words of that length.", "groupByLength", [[[["cat", "dog", "horse"]], { 3: ["cat", "dog"], 5: ["horse"] }]]),
+      P.fn("Write `firstUnique(str)` that returns the first character that appears only once, or `null`. Count first, then look.", "firstUnique", [[["aabcb"], "c"], [["aabb"], null]]),
+      P.fn("Write `twoSumIndexes(nums, target)` that returns the two indexes whose numbers add up to `target`. Use a Map from number to index.", "twoSumIndexes", [[[[2, 7, 11, 15], 9], [0, 1]], [[[3, 2, 4], 6], [1, 2]]]),
+      P.fn("Write `invert(obj)` that swaps every key with its value.", "invert", [[[{ a: "x", b: "y" }], { x: "a", y: "b" }]]),
+      P.fn("Write `tally(votes)` that counts each vote.", "tally", [[[["yes", "no", "yes"]], { yes: 2, no: 1 }], [[[]], {}]]),
+      P.fn("Write `cartTotal(cart, prices)`. `cart` is a list of item names, and `prices` is an object of name → price. Return the total.", "cartTotal", [[[["apple", "pear", "apple"], { apple: 2, pear: 3 }], 7]]),
+      P.fn("Write `lookup(entries, name)`. `entries` is a list of `[name, number]` pairs. Put them in a Map, then return the number for `name`, or `\"not found\"`.", "lookup", [[[[["Ana", "111"], ["Ben", "222"]], "Ben"], "222"], [[[["Ana", "111"]], "Zed"], "not found"]]),
+    ],
+    "dsa-binary": [
+      P.fn("Write `halvings(n)`: how many times can you do `n = Math.floor(n / 2)` before `n` reaches 1? This is why binary search is fast.", "halvings", [[[1000], 9], [[1], 0], [[8], 3]]),
+      P.fn("Write `guesses(secret)`: guess a number from 1 to 100 by always guessing the middle (`Math.floor((low + high) / 2)`), then moving `low` or `high`. Return how many guesses it takes.", "guesses", [[[50], 1], [[73], 6], [[1], 6]]),
+      P.fn("Binary search works on sorted text too: write `findName(sorted, name)` that returns its index, or `-1`. Compare strings with `<` and `>`.", "findName", [[[["ana", "ben", "cy", "dee"], "cy"], 2], [[["ana", "ben"], "zed"], -1]], { checks: [{ desc: "Uses halving, not indexOf", fn: 'return !/indexOf|includes|findIndex/.test(code) || "Do it with low, high and mid";' }] }),
+      P.fn("Write `insertAt(sorted, x)` that returns the index where `x` would go to keep the list sorted.", "insertAt", [[[[1, 3, 5, 6], 5], 2], [[[1, 3, 5, 6], 2], 1], [[[1, 3, 5, 6], 7], 4], [[[1, 3, 5, 6], 0], 0]]),
+      P.fn("Write `intSqrt(n)`: the biggest whole number whose square is `n` or less. Binary search between 0 and `n`. Don't use `Math.sqrt`.", "intSqrt", [[[16], 4], [[17], 4], [[0], 0], [[1], 1]], { checks: [{ desc: "Doesn't use Math.sqrt", fn: 'return !/Math\\.sqrt/.test(code) || "Find it with binary search instead";' }] }),
+      P.fn("Write `countLess(sorted, x)`: how many items are smaller than `x`, using binary search.", "countLess", [[[[1, 2, 4, 4, 7], 4], 2], [[[1, 2], 9], 2], [[[], 3], 0]]),
+      P.raw("Write `findAll(sorted, targets)` that returns the index of every target (or -1). With thousands of targets, a plain loop is too slow, so use binary search for each one.", [
+        { desc: "findAll([1,3,5], [5, 2]) is [2, -1]", fn: has("findAll") + "return JSON.stringify(ex.findAll([1, 3, 5], [5, 2])) === \"[2,-1]\" || \"Returned \" + JSON.stringify(ex.findAll([1, 3, 5], [5, 2]));" },
+        { desc: "Fast on 100,000 items", fn: "const big = Array.from({ length: 100000 }, (_, i) => i * 2); const t = Date.now(); const r = ex.findAll(big, Array.from({ length: 3000 }, (_, i) => i * 50)); const ms = Date.now() - t; if (r[1] !== 25) return \"Wrong index for 50\"; return ms < 100 || \"Took \" + ms + \"ms. Use binary search\";" }], { exports: ["findAll"] }),
+    ],
+    "dsa-sort": [
+      P.fn("Write `sortNumbers(nums)` that returns a new array, smallest first, without changing the original.", "sortNumbers", [[[[3, 1, 2]], [1, 2, 3]], [[[10, 9, 100]], [9, 10, 100]]]),
+      P.fn("Write `sortWords(words)` alphabetically, ignoring capital letters.", "sortWords", [[[["banana", "Apple", "cherry"]], ["Apple", "banana", "cherry"]]]),
+      P.fn("Write `byLength(words)`, shortest first. Words with the same length keep their original order.", "byLength", [[[["ccc", "a", "bb", "d"]], ["a", "d", "bb", "ccc"]]]),
+      P.fn("Write your own `bubbleSort(nums)`: go through the list again and again, swapping neighbors that are in the wrong order, until nothing needs swapping. No `.sort`.", "bubbleSort", [[[[5, 2, 9, 1]], [1, 2, 5, 9]], [[[]], []]], { checks: [{ desc: "Doesn't use .sort", fn: 'return !/\\.sort\\(/.test(code) || "Write the swapping yourself";' }] }),
+      P.fn("Write `byAgeThenName(people)`: youngest first, and people with the same age in A to Z order by name.", "byAgeThenName", [[[[{ name: "Cy", age: 30 }, { name: "Ana", age: 25 }, { name: "Ben", age: 30 }]], [{ name: "Ana", age: 25 }, { name: "Ben", age: 30 }, { name: "Cy", age: 30 }]]]),
+      P.fn("Write `leaderboard(players)` that returns lines like `1. Ben (90)`, highest score first.", "leaderboard", [[[[{ name: "Ana", score: 70 }, { name: "Ben", score: 90 }]], ["1. Ben (90)", "2. Ana (70)"]]]),
+      P.fn("Write `merge(a, b)`: both lists are already sorted, so merge them into one sorted list by walking through both at once. No `.sort`.", "merge", [[[[1, 4, 9], [2, 3, 10]], [1, 2, 3, 4, 9, 10]], [[[], [1]], [1]]], { checks: [{ desc: "Doesn't use .sort", fn: 'return !/\\.sort\\(/.test(code) || "Walk through both lists instead";' }] }),
+    ],
+    /* ---------------- Backend & databases ---------------- */
+    "be-server": [
+      P.fn("Write `handle(req)`: `GET /` returns `{ status: 200, body: \"home\" }`, `GET /about` returns 200 with `\"about us\"`, and anything else returns 404 with `\"Not found\"`.", "handle", [[[{ method: "GET", path: "/" }], { status: 200, body: "home" }], [[{ method: "GET", path: "/about" }], { status: 200, body: "about us" }], [[{ method: "GET", path: "/x" }], { status: 404, body: "Not found" }]]),
+      P.fn("Write `handle(req)` for `GET /greet`. If `req.query.name` is there, return 200 with `Hello, NAME`. If it's missing, return status 400 with `\"name required\"`.", "handle", [[[{ method: "GET", path: "/greet", query: { name: "Ana" } }], { status: 200, body: "Hello, Ana" }], [[{ method: "GET", path: "/greet", query: {} }], { status: 400, body: "name required" }]]),
+      P.fn("Write `handle(req)` for paths like `/users/2`. Get the id with `req.path.split(\"/\")[2]`, find that user in `users`, and return 200 with the user, or 404 with `\"no such user\"`.", "handle", [[[{ method: "GET", path: "/users/2" }], { status: 200, body: { id: 2, name: "Ben" } }], [[{ method: "GET", path: "/users/9" }], { status: 404, body: "no such user" }]], { starter: 'const users = [{ id: 1, name: "Ana" }, { id: 2, name: "Ben" }];\n\n' }),
+      P.fn("Write `handle(req)` for `POST /signup` with `req.body` like `{ email, password }`. No email: 400 `\"email required\"`. Password under 8 characters: 400 `\"password too short\"`. Otherwise 201 with `{ email }`.", "handle", [[[{ method: "POST", path: "/signup", body: { password: "12345678" } }], { status: 400, body: "email required" }], [[{ method: "POST", path: "/signup", body: { email: "a@b.co", password: "123" } }], { status: 400, body: "password too short" }], [[{ method: "POST", path: "/signup", body: { email: "a@b.co", password: "12345678" } }], { status: 201, body: { email: "a@b.co" } }]]),
+      P.fn("Write `handle(req)` for `GET /secret`. If `req.headers.token` is `\"letmein\"`, return 200 with `\"the treasure\"`. Otherwise 401 with `\"log in first\"`.", "handle", [[[{ method: "GET", path: "/secret", headers: { token: "letmein" } }], { status: 200, body: "the treasure" }], [[{ method: "GET", path: "/secret", headers: {} }], { status: 401, body: "log in first" }]]),
+      P.fn("Write `handle(req)` so `DELETE /todos/ID` removes that todo from `todos` and returns 204 with body `null`, or 404 with `\"not found\"`. `GET /todos` returns 200 with the list.", "handle", [[[{ method: "DELETE", path: "/todos/1" }], { status: 204, body: null }], [[{ method: "DELETE", path: "/todos/1" }], { status: 404, body: "not found" }], [[{ method: "GET", path: "/todos" }], { status: 200, body: [{ id: 2, text: "code" }] }]], { starter: 'const todos = [{ id: 1, text: "wash" }, { id: 2, text: "code" }];\n\n' }),
+      P.fn("A tiny router: write `route(req)` that looks up `routes[req.method + \" \" + req.path]`. If there's a function there, return what it returns. Otherwise return 404 with `\"Not found\"`.", "route", [[[{ method: "GET", path: "/" }], { status: 200, body: "hi" }], [[{ method: "POST", path: "/echo", body: "yo" }], { status: 201, body: "yo" }], [[{ method: "GET", path: "/nope" }], { status: 404, body: "Not found" }]], { starter: 'const routes = {\n  "GET /": () => ({ status: 200, body: "hi" }),\n  "POST /echo": req => ({ status: 201, body: req.body }),\n};\n\n' }),
+    ],
+    /* ---------------- Professional practice ---------------- */
+    testing: [
+      P.raw("`assertEqual` is ready for you. Write 3 checks for `add` that all PASS.", [
+        { desc: "3 or more checks", fn: 'const n = logs.filter(l => /^(PASS|FAIL) /.test(l)).length; return n >= 3 || "You have " + n + " checks";' },
+        { desc: "All PASS", fn: 'return !logs.some(l => l.startsWith("FAIL")) || "One of your expected answers is wrong";' }],
+        { starter: 'function add(a, b) { return a + b; }\nfunction assertEqual(actual, expected, label) {\n  console.log(actual === expected ? "PASS " + label : "FAIL " + label + ": expected " + expected + ", got " + actual);\n}\n\n// your checks:\n' }),
+      P.raw("`isEven` has a bug. Write checks with `assertEqual` until one of them FAILs and shows it.", [
+        { desc: "At least one check FAILs", fn: 'return logs.some(l => l.startsWith("FAIL")) || "None of your checks caught it yet. Try more numbers, like 0";' }],
+        { starter: 'function isEven(n) { return n % 2 === 0 && n !== 0; }\nfunction assertEqual(actual, expected, label) {\n  console.log(actual === expected ? "PASS " + label : "FAIL " + label + ": expected " + expected + ", got " + actual);\n}\n\n// your checks:\n' }),
+      P.raw("Write `assertTrue(value, label)` that prints `PASS label` if `value` is `true`, otherwise `FAIL label`.", [
+        { desc: "Prints PASS for true", fn: has("assertTrue") + 'const n = logs.length; ex.assertTrue(true, "a"); return logs[n] === "PASS a" || "Printed: " + logs[n];' },
+        { desc: "Prints FAIL for false", fn: 'const n = logs.length; ex.assertTrue(false, "b"); return logs[n] === "FAIL b" || "Printed: " + logs[n];' }], { exports: ["assertTrue"] }),
+      P.raw("Write `runTests(tests)`. Each test is `{ name, fn }`. Call each `fn()`: if it returns `true`, print `PASS name`, otherwise `FAIL name`. At the end, print `X/Y passed`.", [
+        { desc: "Runs each test and prints a summary", fn: has("runTests") + 'const n = logs.length; ex.runTests([{ name: "one", fn: () => true }, { name: "two", fn: () => false }]); const got = logs.slice(n).join(" | "); return got === "PASS one | FAIL two | 1/2 passed" || "Printed: " + got;' }], { exports: ["runTests"] }),
+      P.raw("`max` has a bug with negative numbers. Write `assertEqual` checks that catch it.", [
+        { desc: "Tests a negative number", fn: 'return /-\\d/.test(code) || "Try a list with only negative numbers";' },
+        { desc: "A check FAILs", fn: 'return logs.some(l => l.startsWith("FAIL")) || "None of your checks failed yet";' }],
+        { starter: 'function max(nums) {\n  let best = 0;\n  for (const n of nums) if (n > best) best = n;\n  return best;\n}\nfunction assertEqual(actual, expected, label) {\n  console.log(actual === expected ? "PASS " + label : "FAIL " + label + ": expected " + expected + ", got " + actual);\n}\n\n// your checks:\n' }),
+      P.raw("Test-driven development: the tests are already written, but `slugify` is empty. Write it so every test PASSes.", [
+        { desc: "All tests PASS", fn: 'const n = logs.filter(l => l.startsWith("PASS")).length; return (n === 3 && !logs.some(l => l.startsWith("FAIL"))) || "Printed: " + logs.join(" | ");' },
+        { desc: 'slugify("A B C") is "a-b-c"', fn: 'return ex.slugify("A B C") === "a-b-c" || "Returned " + JSON.stringify(ex.slugify("A B C"));' }],
+        { exports: ["slugify"], starter: 'function slugify(title) {\n  // your code here\n}\n\nfunction assertEqual(actual, expected, label) {\n  console.log(actual === expected ? "PASS " + label : "FAIL " + label + ": expected " + expected + ", got " + actual);\n}\nassertEqual(slugify("Hello World"), "hello-world", "spaces become dashes");\nassertEqual(slugify("Ground Up"), "ground-up", "lowercase");\nassertEqual(slugify("one"), "one", "single word");\n' }),
+      P.raw("Write `assertThrows(fn, label)` that prints `PASS label` if calling `fn()` throws an error, otherwise `FAIL label`.", [
+        { desc: "PASS when it throws", fn: has("assertThrows") + 'const n = logs.length; ex.assertThrows(() => { throw new Error("x"); }, "t"); return logs[n] === "PASS t" || "Printed: " + logs[n];' },
+        { desc: "FAIL when it doesn't", fn: 'const n = logs.length; ex.assertThrows(() => 1, "u"); return logs[n] === "FAIL u" || "Printed: " + logs[n];' }], { exports: ["assertThrows"] }),
+    ],
+    aicode: [
+      P.fn("AI wrote `isLeapYear`, but it forgot a rule. Leap years divide by 4, except years that divide by 100, unless they also divide by 400.", "isLeapYear", [[[2024], true], [[1900], false], [[2000], true], [[2023], false]], { starter: "// AI: \"returns true for leap years\"\nfunction isLeapYear(year) {\n  return year % 4 === 0;\n}\n" }),
+      P.fn("AI's `range(a, b)` should include both ends, but it misses `b`.", "range", [[[1, 4], [1, 2, 3, 4]], [[5, 5], [5]]], { starter: "// AI: \"numbers from a to b\"\nfunction range(a, b) {\n  const out = [];\n  for (let i = a; i < b; i++) out.push(i);\n  return out;\n}\n" }),
+      P.fn("AI's `lastChar` returns `undefined` for an empty string. Make it return `\"\"` instead.", "lastChar", [[["hey"], "y"], [[""], ""]], { starter: "// AI: \"returns the last character\"\nfunction lastChar(str) {\n  return str[str.length - 1];\n}\n" }),
+      P.fn("AI's `percent(part, total)` breaks when `total` is 0, and gives long decimals. Return 0 when `total` is 0, and round to a whole number.", "percent", [[[1, 4], 25], [[1, 3], 33], [[5, 0], 0]], { starter: "// AI: \"what percent part is of total\"\nfunction percent(part, total) {\n  return part / total * 100;\n}\n" }),
+      P.raw("AI's `removeItem(list, item)` changes the original array, which causes bugs elsewhere. Make it return a new array and leave the original alone.", [
+        { desc: "Removes the item", fn: has("removeItem") + 'const r = ex.removeItem(["a", "b", "c"], "b"); return JSON.stringify(r) === \'["a","c"]\' || "Returned " + JSON.stringify(r);' },
+        { desc: "Doesn't change the original", fn: 'const list = ["a", "b"]; ex.removeItem(list, "a"); return list.length === 2 || "The original list changed";' }],
+        { exports: ["removeItem"], starter: '// AI: "removes an item from a list"\nfunction removeItem(list, item) {\n  list.splice(list.indexOf(item), 1);\n  return list;\n}\n' }),
+      P.fn("AI's `countWords` counts too many when there are extra spaces. Fix it.", "countWords", [[["hi there"], 2], [["a  b"], 2], [[" hi "], 1], [[""], 0]], { starter: '// AI: "counts the words"\nfunction countWords(text) {\n  return text.split(" ").length;\n}\n' }),
+      P.fn("AI's `sortPrices` sorts the numbers like text. Fix it.", "sortPrices", [[[[10, 9, 100]], [9, 10, 100]]], { starter: "// AI: \"sorts prices from low to high\"\nfunction sortPrices(prices) {\n  return prices.sort();\n}\n" }),
+    ],
   };
   window.PRACTICE_HELPERS = P;
 })();
