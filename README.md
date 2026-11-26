@@ -16,6 +16,18 @@ npm start
 
 Then open http://localhost:3000.
 
+### Start it automatically (Mac)
+
+```bash
+npm run autostart
+```
+
+Ground Up now starts by itself whenever you log in, so http://localhost:3000 just works.
+
+- After a `git pull`, run `npm run restart`.
+- To turn it off, run `npm run autostart:off`.
+- Logs are in `~/Library/Logs/ground-up.log`.
+
 ## What's inside
 
 66 lessons in 15 units, from your first line of code to working like a software engineer:

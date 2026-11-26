@@ -6,7 +6,10 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "start:sonnet": "TUTOR_MODEL=sonnet node server.js"
+    "start:sonnet": "TUTOR_MODEL=sonnet node server.js",
+    "autostart": "node scripts/autostart.js install",
+    "autostart:off": "node scripts/autostart.js uninstall",
+    "restart": "node scripts/autostart.js restart"
   },
   "engines": {
     "node": ">=18"

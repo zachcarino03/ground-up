@@ -264,7 +264,7 @@ server.on("error", err => {
     console.log(`\n  Port ${PORT} is already in use. The course is probably still running in another terminal.`);
     console.log("  Stop it there with Control + C, or run:  kill $(lsof -ti :" + PORT + ")");
     console.log("  Then start it again.\n");
-    process.exit(1);
+    process.exit(0); // exit cleanly so autostart doesn't keep retrying
   }
   throw err;
 });
