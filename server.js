@@ -12,6 +12,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+
+// Optional private settings in .env (git-ignored), e.g. CLAUDE_CODE_OAUTH_TOKEN
+// from `claude setup-token`, so the tutor keeps working when started automatically.
+try {
+  for (const line of readFileSync(path.join(here, ".env"), "utf8").split("\n")) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+} catch { /* no .env file: fine */ }
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "127.0.0.1";
 const CLAUDE = process.env.CLAUDE_BIN || "claude";

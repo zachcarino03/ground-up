@@ -27,6 +27,7 @@ Ground Up now starts by itself whenever you log in, so http://localhost:3000 jus
 - After a `git pull`, run `npm run restart`.
 - To turn it off, run `npm run autostart:off`.
 - Logs are in `~/Library/Logs/ground-up.log`.
+- If the tutor says your login expired, make a long-lived token with `claude setup-token` and put it in a `.env` file in this folder as `CLAUDE_CODE_OAUTH_TOKEN=...`, then `npm run restart`. `.env` is git-ignored, so it never goes to GitHub.
 
 ## What's inside
 
