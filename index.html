@@ -2423,7 +2423,7 @@ async function ask(text) {
   try {
     await s(prompt, { cache: false, signal: abortCtl.signal, onText: ({ text: t }) => { reply.text = t; renderMsgsSoft(); } });
   } catch (e) {
-    if (!reply.text) reply.text = e && e.code === "not_granted" ? "I need permission to use Claude. Allow it when asked, then try again." : e && e.code === "rate_limited" ? "Too many questions at once. Give it a minute." : "Couldn't reach Claude. Try again.";
+    if (!reply.text) reply.text = e && e.code === "not_granted" ? "I need permission to use Claude. Allow it when asked, then try again." : e && e.code === "rate_limited" ? "Too many questions at once. Give it a minute." : "Couldn't reach Claude." + (e && e.message ? " The server said: " + e.message : " Try again.");
     if (e && e.code === "not_granted") aiAvailable = false;
   }
   setBusy(false);

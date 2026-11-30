@@ -178,6 +178,7 @@ function askClaude(req, res, { messages, effort, images }) {
         start(); streamed = true; res.write(ev.event.delta.text);
       } else if (ev.type === "result") {
         if (ev.is_error && !started) {
+          console.error(new Date().toISOString(), "tutor error from Claude Code:", ev.result);
           sendJSON(res, 502, { code: "claude_error", message: String(ev.result || "Claude Code returned an error.") });
           started = true;
         } else if (!streamed && ev.result) { start(); res.write(String(ev.result)); }
@@ -190,6 +191,7 @@ function askClaude(req, res, { messages, effort, images }) {
   });
   child.on("close", code => {
     if (!started) {
+      console.error(new Date().toISOString(), "tutor failed, claude exited with code", code, "\n" + stderr.trim());
       const notLoggedIn = /log ?in|auth|credential/i.test(stderr);
       sendJSON(res, 502, { code: notLoggedIn ? "not_logged_in" : "claude_error", message: notLoggedIn ? "Claude Code isn't logged in. Run `claude` in a terminal and log in, then try again." : (stderr.trim().split("\n").pop() || "Claude Code exited with code " + code) });
     } else res.end();
