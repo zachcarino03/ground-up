@@ -1,9 +1,44 @@
 # Ground Up
 
-A self-paced coding course: from variables and loops to AWS, Jira and system design.
-You write real JavaScript, it gets checked instantly, and an AI tutor helps when you're stuck.
+**A self-paced coding course I built to learn the fundamentals properly: 66 lessons from variables and loops to Git, SQL, AWS and system design. You write real code, it's checked instantly, and an AI tutor gives hints instead of answers.**
 
-Runs only on your own computer at `http://localhost:3000`.
+![Ground Up](docs/screenshots/groundup-home.jpg)
+
+I build a lot with AI tools, and I wanted to be sure I could also write the code myself. So I built the course I wished existed: short lessons, 10 exercises each, instant feedback, and a tutor that's **not allowed to just hand over the answer**.
+
+Runs only on your own computer at `http://localhost:3000`. There's no hosted version, because the tutor uses your own Claude Code login.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser (index.html)"]
+      L[Lessons + editor] --> W[Web Worker<br/>runs your JS<br/>5 s timeout]
+      L --> IF[Sandboxed iframe<br/>HTML/CSS/DOM preview]
+      L --> SQL[sql.js<br/>SQLite in WebAssembly]
+      L --> T[Tutor panel]
+    end
+    T -->|POST /api/claude| S[server.js<br/>Node, 127.0.0.1 only<br/>no npm packages]
+    S -->|claude -p, streamed| CC[Claude Code CLI<br/>your login]
+    L -->|POST /api/check| S
+    S -->|read-only git commands| GP[~/ground-up-practice]
+    S --> PJ[(progress.json)]
+```
+
+**How a lesson works**
+
+1. You read a short explanation with a runnable example.
+2. You solve exercises in the editor. Your code runs in a **Web Worker**, so an infinite loop can't freeze the page; after 5 seconds the worker is killed and you're told why. The tests check both the output **and** that you used the concept (for example, that you actually wrote a `for` loop).
+3. Web lessons render in a **sandboxed iframe**, and SQL lessons run real queries against **SQLite compiled to WebAssembly**.
+4. Command-line and Git lessons happen in a real folder on your machine. The server checks your work with **read-only** git commands.
+5. Stuck? The tutor sees your lesson, your code and what you've already learned, and gives a hint.
+
+## Hardest problems I solved
+
+- **Proving hundreds of exercises are actually checkable.** A dev script (`dev/check-exercises.cjs`) drives the course in Playwright and verifies, for every exercise, that the reference solution **passes** and that the untouched starter code **fails**. That catches broken tests and exercises that pass by accident.
+- **An AI tutor with no API key.** The server shells out to `claude -p` with streaming JSON output, so the tutor runs on the learner's own Claude Code subscription, and it explains *why* it couldn't reach Claude (not installed, not logged in, expired token) instead of failing silently.
+- **Running untrusted code safely and kindly.** Workers with timeouts, sandboxed iframes, and error messages that point to the line and explain the mistake in plain words, because the audience is beginners.
+- **Zero dependencies.** The whole server is Node's standard library, so `npm start` works right after cloning.
 
 ## Run it
 
